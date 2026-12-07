@@ -280,6 +280,30 @@ nav button:active { transform: scale(.96); transition: transform var(--dur-1) va
 html[data-motion="reduced"] .view { transition: none; }
 html[data-motion="reduced"] .sheet { animation: none; }
 html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[data-motion="reduced"] nav button { transition: none; }
+
+/* ---- Pro / promo / landing (v1.1) ---- */
+.backbtn { display: inline-flex; align-items: center; background: none; border: 0; color: var(--primary); font-size: 15.5px; font-weight: 700; padding: 8px 10px 8px 0; min-height: 44px; cursor: pointer; font-family: var(--font); }
+.sheetback { display: inline-flex; align-items: center; background: none; border: 0; color: var(--primary); font-size: 15px; font-weight: 700; padding: 6px 10px 6px 0; min-height: 40px; cursor: pointer; font-family: var(--font); }
+.promo-row { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
+.promo-row input { flex: 1 1 0; min-width: 0; text-transform: uppercase; }
+.promo-status { font-size: 13.5px; margin: var(--sp-2) 0 0; min-height: 18px; color: var(--on-variant); }
+.promo-status.err { color: var(--danger); }
+.promo-status.ok { color: var(--success); }
+.probadge { display: inline-block; background: var(--accent-grad); color: var(--primary-ink); border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 800; letter-spacing: .4px; vertical-align: 2px; margin-left: 6px; }
+.lockcard { border: 1px dashed var(--primary); background: var(--primary-dim); }
+.tierlist { list-style: none; margin: 0 0 var(--sp-3); padding: 0; }
+.tierlist li { padding: 3px 0 3px 22px; position: relative; }
+.tierlist li:before { content: "✓"; position: absolute; left: 2px; color: var(--success); font-weight: 700; }
+ol.howto { margin: 0; padding-left: 20px; }
+ol.howto li { padding: 3px 0; }
+
+/* ---- v1.2 additions ---- */
+.segtabs { flex-wrap: wrap; }
+.segtabs button { flex: 1 1 30%; }
+.mcqs { display: grid; gap: var(--sp-2); margin-top: var(--sp-3); }
+button.mcq { text-align: left; justify-content: flex-start; width: 100%; white-space: normal; }
+button.mcq.on { background: var(--primary-dim); border-color: var(--primary); color: var(--primary); }
+.timerbar { font-weight: 700; color: var(--warning); font-size: var(--fs-heading); }
 </style>
 </head>
 <body>
@@ -305,6 +329,9 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
         <button id="tab-pdp" class="on" onclick="seg('calc','pdp')">Pump Pressure</button>
         <button id="tab-standpipe" onclick="seg('calc','standpipe')">Standpipe</button>
         <button id="tab-relay" onclick="seg('calc','relay')">Relay</button>
+        <button id="tab-hydrant" onclick="seg('calc','hydrant')">Hydrant Test</button>
+        <button id="tab-rural" onclick="seg('calc','rural')">Rural Water</button>
+        <button id="tab-fireflow" onclick="seg('calc','fireflow')">Fire Flow</button>
       </div>
 
       <!-- PDP -->
@@ -403,6 +430,180 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
         </div>
         <div class="result" id="rl-result"></div>
       </div>
+
+      <!-- HYDRANT FLOW TEST (Pro) -->
+      <div class="segpage" id="seg-hydrant">
+        <p class="lede">Flow-test a hydrant the NFPA 291 way: pitot the open outlet, read static and residual at the test hydrant, and get the flow now, the available flow at 20 psi residual, and the hydrant's class — saved to your on-device log.</p>
+        <div id="hyd-lock"></div>
+        <div id="hyd-body" style="display:none">
+          <div class="card">
+            <h3>Flow test</h3>
+            <label class="f">Hydrant label (street, number, or nickname)</label>
+            <input type="text" id="hy-label" placeholder="Hydrant — Main St &amp; 5th">
+            <div class="row">
+              <div>
+                <label class="f">Outlet diameter (in)</label>
+                <input type="number" id="hy-dia" inputmode="decimal" value="2.5" oninput="calcHydrant()">
+              </div>
+              <div>
+                <label class="f">Outlet coefficient c</label>
+                <select id="hy-coef" onchange="calcHydrant()">
+                  <option value="0.9" selected>0.90 — smooth, rounded</option>
+                  <option value="0.8">0.80 — square, sharp</option>
+                  <option value="0.7">0.70 — projecting into barrel</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <label class="f">Pitot pressure (psi)</label>
+                <input type="number" id="hy-pitot" inputmode="decimal" value="25" oninput="calcHydrant()">
+              </div>
+              <div>
+                <label class="f">Static pressure (psi)</label>
+                <input type="number" id="hy-static" inputmode="decimal" value="80" oninput="calcHydrant()">
+              </div>
+              <div>
+                <label class="f">Residual pressure (psi)</label>
+                <input type="number" id="hy-residual" inputmode="decimal" value="60" oninput="calcHydrant()">
+              </div>
+            </div>
+            <p class="note">NFPA 291: take the pitot reading in the center of a full, coherent stream, and flow enough water to drop the residual at least 25% so the projection rests on a real drop. One flowing outlet is figured here — test each outlet the same way and add the flows.</p>
+          </div>
+          <div class="result" id="hy-result"></div>
+          <div style="height:var(--sp-3)"></div>
+          <button class="btn primary block" onclick="saveHydrantTest()">Save this test to the hydrant log</button>
+          <h2>Hydrant log</h2>
+          <div id="hyd-log"></div>
+        </div>
+      </div>
+
+      <!-- RURAL WATER: SHUTTLE + DRAFTING (Free) -->
+      <div class="segpage" id="seg-rural">
+        <p class="lede">Rural water supply math: what a tanker shuttle can really sustain, and what drafting costs you in lift and friction.</p>
+        <div class="card">
+          <h3>Tanker shuttle — sustained flow</h3>
+          <div class="row">
+            <div>
+              <label class="f">Tanker capacity (gal)</label>
+              <input type="number" id="sh-cap" inputmode="decimal" value="3000" oninput="calcShuttle()">
+            </div>
+            <div>
+              <label class="f">Usable water (%)</label>
+              <input type="number" id="sh-usable" inputmode="decimal" value="90" oninput="calcShuttle()">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label class="f">Fill time (min)</label>
+              <input type="number" id="sh-fill" inputmode="decimal" value="5" oninput="calcShuttle()">
+            </div>
+            <div>
+              <label class="f">Dump time (min)</label>
+              <input type="number" id="sh-dump" inputmode="decimal" value="4" oninput="calcShuttle()">
+            </div>
+            <div>
+              <label class="f">Travel, one way (min)</label>
+              <input type="number" id="sh-travel" inputmode="decimal" value="6" oninput="calcShuttle()">
+            </div>
+          </div>
+          <label class="f">Dump efficiency k</label>
+          <select id="sh-k" onchange="calcShuttle()">
+            <option value="0.9" selected>0.9 — gravity dump into a portable tank</option>
+            <option value="1">1.0 — powered / vacuum discharge</option>
+          </select>
+          <div class="row">
+            <div>
+              <label class="f">Tankers running</label>
+              <input type="number" id="sh-tankers" inputmode="numeric" value="2" oninput="calcShuttle()">
+            </div>
+            <div>
+              <label class="f">Flow you need (gpm)</label>
+              <input type="number" id="sh-target" inputmode="decimal" value="500" oninput="calcShuttle()">
+            </div>
+          </div>
+          <p class="note">NFPA 1142 / IFSTA method: usable water is what actually arrives — figure about 90% of the tank (the rest stays in the sump and baffles or spills). Times include hooking up and breaking down at each end. Measured cycle times run longer than calculated ones — time one real cycle before you commit a number.</p>
+        </div>
+        <div class="result" id="sh-result"></div>
+
+        <div class="card" style="margin-top:var(--sp-5)">
+          <h3>Drafting — lift &amp; net pump pressure</h3>
+          <div class="row">
+            <div>
+              <label class="f">Lift (ft, water to pump intake)</label>
+              <input type="number" id="df-lift" inputmode="decimal" value="10" oninput="calcDraft()">
+            </div>
+            <div>
+              <label class="f">Flow wanted (gpm)</label>
+              <input type="number" id="df-flow" inputmode="decimal" value="1000" oninput="calcDraft()">
+            </div>
+          </div>
+          <label class="f">Hard suction hose</label>
+          <select id="df-dia" onchange="calcDraft()"></select>
+          <label class="f">Suction hose length (ft)</label>
+          <input type="number" id="df-len" inputmode="decimal" value="20" oninput="calcDraft()">
+          <label class="f">Pump discharge pressure you want at the panel (psi)</label>
+          <input type="number" id="df-pdp" inputmode="decimal" value="150" oninput="calcDraft()">
+          <p class="note">Atmospheric pressure does the lifting: at sea level it can hold a 33.9 ft column of water — the theoretical maximum. Friction, leaks and vapor pressure cut that to about 25 ft practical, 15 ft dependable. NFPA 1901 rates pump capacity at 10 ft of lift. Hard suction's corrugated bore loses more than lay-flat hose of the same size, so the friction figure here is a floor, not a ceiling.</p>
+        </div>
+        <div class="result" id="df-result"></div>
+      </div>
+
+      <!-- NEEDED FIRE FLOW (Free) -->
+      <div class="segpage" id="seg-fireflow">
+        <p class="lede">How much water the building needs: the two published field formulas, side by side. Company officers run this on size-up; driver/operators match the supply to it.</p>
+        <div class="card">
+          <h3>Iowa State formula — volume method</h3>
+          <div class="row">
+            <div>
+              <label class="f">Length (ft)</label>
+              <input type="number" id="io-l" inputmode="decimal" value="50" oninput="calcIowa()">
+            </div>
+            <div>
+              <label class="f">Width (ft)</label>
+              <input type="number" id="io-w" inputmode="decimal" value="75" oninput="calcIowa()">
+            </div>
+            <div>
+              <label class="f">Ceiling height (ft)</label>
+              <input type="number" id="io-h" inputmode="decimal" value="12" oninput="calcIowa()">
+            </div>
+          </div>
+          <label class="f">Percent of the space involved (%)</label>
+          <input type="number" id="io-pct" inputmode="decimal" value="100" oninput="calcIowa()">
+          <p class="note">Iowa State University's rate-of-flow formula (USFA training standard): the flow a fog attack needs to absorb the heat in the involved volume. Made for enclosed spaces — it runs low on open or well-ventilated fires.</p>
+        </div>
+        <div class="result" id="io-result"></div>
+
+        <div class="card" style="margin-top:var(--sp-5)">
+          <h3>NFA formula — area method</h3>
+          <div class="row">
+            <div>
+              <label class="f">Length (ft)</label>
+              <input type="number" id="nf-l" inputmode="decimal" value="60" oninput="calcNFA()">
+            </div>
+            <div>
+              <label class="f">Width (ft)</label>
+              <input type="number" id="nf-w" inputmode="decimal" value="40" oninput="calcNFA()">
+            </div>
+          </div>
+          <div class="row">
+            <div>
+              <label class="f">Floors involved</label>
+              <input type="number" id="nf-floors" inputmode="numeric" value="1" oninput="calcNFA()">
+            </div>
+            <div>
+              <label class="f">Percent involved (%)</label>
+              <input type="number" id="nf-pct" inputmode="decimal" value="100" oninput="calcNFA()">
+            </div>
+            <div>
+              <label class="f">Exposures (count)</label>
+              <input type="number" id="nf-exp" inputmode="numeric" value="0" oninput="calcNFA()">
+            </div>
+          </div>
+          <p class="note">The National Fire Academy field formula from its company-operations courses: area ÷ 3 per involved floor, scaled by involvement, plus 25% of the base flow for each exposure (another floor, room, or building).</p>
+        </div>
+        <div class="result" id="nf-result"></div>
+      </div>
     </section>
 
     <!-- ================= NOZZLES ================= -->
@@ -455,6 +656,11 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
     <section class="view" id="view-drills">
       <h2>Driver/operator drills</h2>
       <p class="lede">Random pump-panel math, graded like the certification exam — full worked solution after every answer. Passing window: ±5 psi on pressures, ±5% on flows.</p>
+      <div class="segtabs" role="tablist">
+        <button id="dtab-practice" class="on" onclick="drillMode('practice')">Practice drills</button>
+        <button id="dtab-exam" onclick="drillMode('exam')">Exam mode <span class="probadge">PRO</span></button>
+      </div>
+      <div id="dr-practice">
       <div class="statgrid">
         <div class="stat"><div class="n" id="dr-answered">0</div><div class="l">answered</div></div>
         <div class="stat"><div class="n" id="dr-acc">—</div><div class="l">accuracy</div></div>
@@ -465,7 +671,13 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
       <div id="dr-cats"></div>
       <h2>Recent drills</h2>
       <div id="dr-history"></div>
+      <div id="dr-history-lock"></div>
+      <button class="btn block" onclick="printDrillReport()">Print drill report (PDF)</button>
+      <p class="note">Pro prints a formatted drill report — stats, per-category record, recent history and exam results. The plain-text export lives in Rigs.</p>
+      <div style="height:var(--sp-2)"></div>
       <button class="btn danger block" onclick="clearHistory()">Clear drill history</button>
+      </div>
+      <div id="dr-exam" style="display:none"></div>
     </section>
 
     <!-- ================= RIGS ================= -->
@@ -474,6 +686,13 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
       <p class="lede">Save your rigs and their preconnects once — then load any line into the calculator with one tap, at your own tested numbers.</p>
       <div id="rig-list"></div>
       <button class="btn primary block" onclick="openRigEditor()">+ Add apparatus</button>
+      <div id="rig-lock"></div>
+      <div style="height:var(--sp-2)"></div>
+      <button class="btn block" onclick="exportRecord()">Export apparatus &amp; drill record (.txt)</button>
+      <div style="height:var(--sp-2)"></div>
+      <button class="btn block" onclick="printPumpCards()">Print pump cards (PDF)</button>
+      <p class="note">Pro prints a formatted pump card for every rig — each preconnect with its flat-ground PDP, the card that rides in the cab.</p>
+      <p class="note" id="export-note">Export is a Pro feature — it writes your rigs, preconnects and drill record to one plain text file.</p>
       <p class="note">Tip: departments flow-test their own hose. If your tested friction-loss coefficient differs from the textbook value, enter it as a custom coefficient on any preconnect.</p>
     </section>
 
@@ -489,6 +708,23 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
         <div class="math">NR = 1.57 × d² × NP <span class="dim">— smooth-bore nozzle reaction (lb)</span></div>
         <div class="math">Fog flow = rated GPM × √(actual NP ÷ rated NP)</div>
         <div class="math">Relay PDP = FL + intake pressure + EL <span class="dim">— keep intake ≥ 20 psi (IFSTA)</span></div>
+        <div class="math">NR (fog) = 0.0505 × Q × √NP <span class="dim">— fog nozzle reaction (lb)</span></div>
+        <div class="math">Q = 29.83 × c × d² × √p <span class="dim">— hydrant pitot flow (gpm), NFPA 291; c = 0.9 / 0.8 / 0.7 by outlet shape</span></div>
+        <div class="math">Q<sub>20</sub> = Q × ((S − 20) ÷ (S − R))<sup>0.54</sup> <span class="dim">— available flow at 20 psi residual, NFPA 291 (Hazen-Williams)</span></div>
+        <div class="math">NFF (Iowa) = (L × W × H ÷ 100) × % involved <span class="dim">— Iowa State volume method</span></div>
+        <div class="math">NFF (NFA) = (L × W ÷ 3) × floors × % involved, +25% per exposure <span class="dim">— National Fire Academy</span></div>
+        <div class="math">Shuttle flow = usable gal × k ÷ cycle min <span class="dim">— per tanker, NFPA 1142; cycle = fill + dump + round-trip travel</span></div>
+        <div class="math">Max lift = 1.13 × vacuum (inHg); theoretical lift 33.9 ft <span class="dim">— drafting, IFSTA</span></div>
+      </div>
+      <div class="card">
+        <h3>Hydrant classes (NFPA 291)</h3>
+        <table class="ref">
+          <tr><td>Class AA — light blue bonnet</td><td>1,500 gpm +</td></tr>
+          <tr><td>Class A — green</td><td>1,000–1,499 gpm</td></tr>
+          <tr><td>Class B — orange</td><td>500–999 gpm</td></tr>
+          <tr><td>Class C — red</td><td>under 500 gpm</td></tr>
+        </table>
+        <p class="note">Rated by the flow available at 20 psi residual pressure. The class belongs to the last test — mains change, so departments re-test on a cycle.</p>
       </div>
       <div class="card">
         <h3>Friction-loss coefficients (C)</h3>
@@ -503,6 +739,25 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
           <tr><td>Master stream appliance, any flow</td><td>25 psi each</td></tr>
           <tr><td>Standpipe system (typical allowance)</td><td>25 psi</td></tr>
         </table>
+      </div>
+
+      <h2>Pro</h2>
+      <div class="card">
+        <div class="switch">
+          <div>
+            <div class="lbl" id="more-pro-label">Free version</div>
+            <div class="hint" id="more-pro-hint"></div>
+          </div>
+          <button class="btn small" id="more-pro-btn" onclick="openPro('more')">See Pro</button>
+        </div>
+        
+        <div class="switch">
+          <div>
+            <div class="lbl">Welcome &amp; how to use</div>
+            <div class="hint">What the app does, free vs Pro, and the how-to steps.</div>
+          </div>
+          <button class="btn small" onclick="openHome(true)">Open</button>
+        </div>
       </div>
 
       <h2>Settings</h2>
@@ -526,11 +781,100 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
       <h2>About</h2>
       <div class="card">
         <p><strong>Pump Ops Trainer</strong> — a hydraulics calculator and drill trainer for fire apparatus driver/operators, built on the standard published formulas (IFSTA Pumping Apparatus Driver/Operator Handbook tradition; NFPA 1002 driver/operator curriculum).</p>
-        <p style="margin-top:var(--sp-2)">Sources consulted for every constant in this app: IFSTA / National Fire Academy friction-loss coefficient tables and appliance allowances; Fire Engineering, “Every Pump Operator's Basic Equation” (Spurgeon); TFT, “Hydraulic Calculations Every Firefighter Needs to Know.”</p>
+        <p style="margin-top:var(--sp-2)">Sources consulted for every constant in this app: IFSTA / National Fire Academy friction-loss coefficient tables and appliance allowances; Fire Engineering, “Every Pump Operator's Basic Equation” (Spurgeon); TFT, “Hydraulic Calculations Every Firefighter Needs to Know”; NFPA 291, Recommended Practice for Water Flow Testing and Marking of Hydrants; NFPA 1142, Water Supplies for Suburban and Rural Fire Fighting; the Iowa State University rate-of-flow formula and the National Fire Academy fire-flow formula (USFA training publications).</p>
       </div>
       <div class="disclaimer">
         TRAINING AID ONLY. Pump Ops Trainer teaches and drills pump-operator math. It is not a substitute for your department's SOPs, your apparatus pump charts and placards, manufacturer ratings, or the judgment of a qualified driver/operator on the fireground. Always verify pressures against your own flow-tested hose and equipment. Do not use this app to direct live emergency operations.
       </div>
+    </section>
+    <!-- ================= HOME / LANDING ================= -->
+    <section class="view" id="view-home">
+      <button class="backbtn" id="home-back" style="display:none" onclick="PRBack()">‹ More</button>
+      <h2>Pump Ops Trainer</h2>
+      <p class="lede">The pump-panel math coach for fire apparatus driver/operators — hydraulics with the formula shown next to every answer, so you learn the math instead of just getting a number.</p>
+      <p>Pump Ops Trainer is a fire hydraulics calculator, nozzle-flow tools, standpipe and relay modules, and randomized drills graded like the certification exam. Build a hose lay and it works the full pump discharge pressure — nozzle pressure + friction loss + appliance loss ± elevation — step by step, from the standard published formulas (IFSTA tradition; NFPA 1002 curriculum).</p>
+      <p>Save your own apparatus and preconnects once, at your department's tested numbers, and load any line into the calculator with one tap. Everything runs on this device: no account, no ads, no analytics.</p>
+      <div class="card">
+        <h3>Free vs Pro</h3>
+        <p><strong>Free — included for everyone:</strong></p>
+        <ul class="tierlist">
+          <li>Pump discharge pressure calculator — multi-line lays and siamesed/wyed pairs, every step of the math shown</li>
+          <li>Standpipe and relay calculators</li>
+          <li>Needed Fire Flow — the Iowa State and NFA formulas, step by step</li>
+          <li>Rural water supply — tanker shuttle sustained flow and drafting math</li>
+          <li>Smooth-bore and fog nozzle tools</li>
+          <li>All driver/operator drills — graded, with the full worked solution after every answer, plus per-category stats</li>
+          <li>Formula reference and friction-loss coefficient table</li>
+          <li>Your first 2 apparatus, with their preconnects</li>
+        </ul>
+        <p><strong>Pro — $0.99, one time:</strong></p>
+        <ul class="tierlist">
+          <li>Hydrant flow-test log — NFPA 291 tests saved per hydrant, with a printable report</li>
+          <li>Printable pump cards and drill reports</li>
+          <li>Timed exam mode with a driver/operator theory bank</li>
+          <li>Unlimited apparatus and preconnects</li>
+          <li>Export your apparatus &amp; drill record as a plain text file</li>
+          <li>Full drill history (the free version shows the latest 5)</li>
+          <li>Everything in Free, forever — one time, no subscription</li>
+        </ul>
+        <p class="note" id="home-gf-note" style="display:none">You bought Pump Ops Trainer when it was a paid app — your Pro is already on, permanently. Thank you.</p>
+        <p class="note">Bought Pump Ops Trainer before it went free? You keep Pro — automatically, on this device. See the Pro screen under More.</p>
+      </div>
+      <div class="card">
+        <h3>How to use it</h3>
+        <ol class="howto">
+          <li>In <b>Calc</b>, add a hose line for each line in your lay, set its diameter, length and flow, then set the nozzle pressure — the pump discharge pressure updates as you type, with every step shown.</li>
+          <li>Use the <b>Standpipe</b> and <b>Relay</b> tabs in Calc for FDC pressure and source-pumper relay pressure.</li>
+          <li>In <b>Nozzles</b>, work smooth-bore flow and nozzle reaction from tip size, or fog flow at off-rated pressures by the square-root law.</li>
+          <li>In <b>Drills</b>, answer randomized pump-panel problems and read the full worked solution after each one; your stats and history build as you train.</li>
+          <li>Under <b>Calc → Fire Flow</b>, run the Iowa State and NFA needed-fire-flow formulas; under <b>Rural Water</b>, figure a tanker shuttle's sustained flow and what drafting costs in lift.</li>
+          <li>With <b>Pro</b>, flow-test hydrants under <b>Calc → Hydrant Test</b> and keep the NFPA 291 log, print pump cards from <b>Rigs</b>, and sit a timed exam in <b>Drills → Exam mode</b>.</li>
+          <li>In <b>Rigs</b>, save your apparatus and preconnects (Pro: unlimited) and tap Load to drop any line straight into the calculator.</li>
+          <li>In <b>More</b>, find the formula reference, the friction-loss coefficient table, Pro &amp; promo codes, and settings.</li>
+        </ol>
+      </div>
+      <button class="btn primary block" onclick="go('calc')">Start</button>
+      <div style="height:var(--sp-2)"></div>
+      <button class="btn block" onclick="openPro('home')">Pro — $0.99 one time</button>
+      <p class="note" style="margin-top:var(--sp-3)">TRAINING AID ONLY. Pump Ops Trainer teaches and drills pump-operator math. It is not a substitute for your department's SOPs, your apparatus pump charts and placards, manufacturer ratings, or the judgment of a qualified driver/operator on the fireground.</p>
+    </section>
+    <!-- ================= PRO ================= -->
+    <section class="view" id="view-pro">
+      <button class="backbtn" id="pro-back" onclick="PRBack()">‹ More</button>
+      <h2 id="pro-state-title">Free version</h2>
+      <p class="lede" id="pro-state-sub"></p>
+      <div class="card">
+        <h3>Free — included for everyone</h3>
+        <ul class="tierlist">
+          <li>Pump discharge pressure calculator — multi-line lays and siamesed/wyed pairs, every step of the math shown</li>
+          <li>Standpipe and relay calculators</li>
+          <li>Needed Fire Flow — the Iowa State and NFA formulas, step by step</li>
+          <li>Rural water supply — tanker shuttle sustained flow and drafting math</li>
+          <li>Smooth-bore and fog nozzle tools</li>
+          <li>All driver/operator drills — graded, with the full worked solution after every answer, plus per-category stats</li>
+          <li>Formula reference and friction-loss coefficient table</li>
+          <li>Your first 2 apparatus, with their preconnects</li>
+        </ul>
+        <h3>Pro — $0.99, one time</h3>
+        <ul class="tierlist">
+          <li>Hydrant flow-test log — NFPA 291 tests saved per hydrant, with a printable report</li>
+          <li>Printable pump cards and drill reports</li>
+          <li>Timed exam mode with a driver/operator theory bank</li>
+          <li>Unlimited apparatus and preconnects</li>
+          <li>Export your apparatus &amp; drill record as a plain text file</li>
+          <li>Full drill history (the free version shows the latest 5)</li>
+          <li>Everything in Free, forever — one time, no subscription</li>
+        </ul>
+        <p class="note">No subscription, no ads, no account. Pro is a one-time App Store purchase that restores with your Play account.</p>
+      </div>
+      <div id="pro-buy-wrap">
+        <button class="btn primary block" id="btn-buy" onclick="buyPro()">Unlock Pro — $0.99</button>
+        <div style="height:var(--sp-2)"></div>
+        <button class="btn block" id="btn-restore" onclick="restorePurchase()">Restore purchases</button>
+        <p class="promo-status" id="billing-status"></p>
+      </div>
+      <p class="note" id="pro-gf-note" style="display:none">You bought Pump Ops Trainer when it was a paid app. This device keeps Pro permanently — nobody who paid ever hits a paywall here.</p>
+      
     </section>
   </main>
 
@@ -577,6 +921,25 @@ html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[
    - Appliance allowance (IFSTA): <350 gpm = 0 psi; >=350 gpm = 10 psi
      per appliance; master stream appliances = 25 psi each, any flow.
    - Relay: receiving pumper intake never below 20 psi residual (IFSTA).
+   v1.2 additions (verified 2026-12-06 against the published sources):
+   - Hydrant flow test (NFPA 291): pitot flow Q = 29.83 x c x d^2 x
+     sqrt(p), c = 0.9 smooth/rounded, 0.8 square/sharp, 0.7 projecting;
+     available flow at 20 psi residual Q20 = QF x ((S-20)/(S-R))^0.54
+     (Hazen-Williams); classes AA >= 1500 (light blue), A 1000-1499
+     (green), B 500-999 (orange), C < 500 (red).
+   - Needed Fire Flow: Iowa State (Iowa State University / USFA) volume
+     method NFF = (L x W x H / 100) x % involved; NFA (National Fire
+     Academy) NFF = (L x W / 3) x floors x % involved, +25% of the base
+     flow per exposure.
+   - Tanker shuttle (NFPA 1142 / IFSTA rural water supply): sustained
+     flow per tanker = usable gallons x k / cycle minutes; cycle =
+     fill + dump + round-trip travel; usable defaults to 90% of tank
+     capacity; k = 1.0 powered/vacuum discharge, 0.9 gravity dump.
+   - Drafting (IFSTA): theoretical max lift 33.9 ft at sea level
+     (14.7 psi / 0.434), practical max ~25 ft, dependable ~15 ft;
+     vacuum head = lift + suction friction (in feet of head);
+     max lift from a vacuum gauge L = 1.13 x inHg.
+   - Fog nozzle reaction: NR = 0.0505 x Q x sqrt(NP) (TFT).
    ===================================================== */
 /* === ENGINE START === */
 var HOSE_C = [
@@ -615,6 +978,52 @@ function applianceAllowance(flowGpm, applianceCount, masterCount) {
 function pumpPressure(np, flTotal, appliancePsi, elevFt) {
   return np + flTotal + appliancePsi + elevPressure(elevFt);
 }
+/* --- v1.2 engine additions --- */
+/* NFPA 291 pitot flow from one open outlet (gpm). */
+function pitotFlow(c, dIn, pitotPsi) { return 29.83 * c * dIn * dIn * Math.sqrt(pitotPsi); }
+/* NFPA 291 available flow at 20 psi residual (Hazen-Williams projection).
+   At or below 20 psi residual the tested flow is all that can be claimed. */
+function nfpa291Available(qTest, staticPsi, residualPsi) {
+  if (residualPsi <= 20) return qTest;
+  if (staticPsi <= residualPsi) return qTest;
+  return qTest * Math.pow((staticPsi - 20) / (staticPsi - residualPsi), 0.54);
+}
+/* NFPA 291 hydrant class from the available flow at 20 psi residual. */
+function hydrantClass(q20) {
+  if (q20 >= 1500) return { cls: "AA", color: "Light blue" };
+  if (q20 >= 1000) return { cls: "A", color: "Green" };
+  if (q20 >= 500) return { cls: "B", color: "Orange" };
+  return { cls: "C", color: "Red" };
+}
+/* Fog/combination nozzle reaction (lb) — TFT published form. */
+function fogNR(flowGpm, np) { return 0.0505 * flowGpm * Math.sqrt(np); }
+/* Iowa State needed fire flow (gpm): volume of the involved space / 100. */
+function iowaNFF(lenFt, widFt, hgtFt, pctInvolved) {
+  return (lenFt * widFt * hgtFt / 100) * (pctInvolved / 100);
+}
+/* NFA needed fire flow: base = (L x W / 3) x floors x % involved;
+   each exposure adds 25% of the base. */
+function nfaNFF(lenFt, widFt, floors, pctInvolved, exposures) {
+  var base = (lenFt * widFt / 3) * floors * (pctInvolved / 100);
+  return { base: base, total: base * (1 + 0.25 * exposures) };
+}
+/* Tanker shuttle (NFPA 1142 / IFSTA): cycle = fill + dump + round trip;
+   sustained flow per tanker = usable gallons x k / cycle minutes. */
+function shuttleCalc(capGal, usablePct, fillMin, dumpMin, travelMinOneWay, kEff) {
+  var usable = capGal * usablePct / 100;
+  var cycle = fillMin + dumpMin + 2 * travelMinOneWay;
+  var per = cycle > 0 ? usable * kEff / cycle : 0;
+  return { usable: usable, cycle: cycle, perTanker: per };
+}
+/* Drafting (IFSTA): suction friction from the standard FL engine, then
+   everything in feet of head: head = lift + FL/0.434; vacuum in psi is
+   0.434 x head; in inHg it is head / 1.13 (L = 1.13 x inHg). */
+function draftCalc(liftFt, c, flowGpm, suctionFt) {
+  var flPsi = fricLoss(c, flowGpm, suctionFt, false);
+  var flFt = flPsi / 0.434;
+  var headFt = liftFt + flFt;
+  return { flPsi: flPsi, flFt: flFt, headFt: headFt, vacPsi: 0.434 * headFt, vacInHg: headFt / 1.13 };
+}
 /* === ENGINE END === */
 
 /* ================= helpers ================= */
@@ -637,25 +1046,109 @@ var store = {
   set: function (k, v) { try { localStorage.setItem("pumpops." + k, JSON.stringify(v)); } catch (e) {} }
 };
 
-/* ================= navigation ================= */
-function go(view) {
-  var views = ["calc", "nozzles", "drills", "rigs", "more"];
-  views.forEach(function (v) {
-    $("view-" + v).classList.toggle("active", v === view);
-    $("nav-" + v).classList.toggle("on", v === view);
-  });
-  $("view-" + view).scrollTop = 0;
-  if (view === "drills") renderDrillStats();
-  if (view === "rigs") renderRigs();
+/* ================= PRO STATE (v1.1 — free + Pro flip) =================
+   Fleet pattern, mirroring RowOnce v1.1.1: purchase mirror, a distinct
+   promo entitlement, and a grandfather grant live in separate localStorage
+   keys. Promo codes per PROMO-STANDARD.md — only salted SHA-256 hashes
+   ship in these bytes; hash = sha256hex(PROMO_SALT + '|' + CODE).
+   Grandfathering: on the first run of this build, if the install's
+   firstInstallTime (native bridge) predates the flip cutoff, Pro is
+   granted permanently and persisted locally. With no native bridge
+   (preview contexts) no grant is ever made. */
+var FREE_RIGS = 2;
+var FREE_SCEN = ["s1", "s2", "s7"];
+var FLIP_CUTOFF_MS = 1796428800000; /* 2026-12-05T00:00:00Z — the flip build's release instant */
+var LS_PRO = "pumpops_pro", LS_PROMO = "pumpops_promo",
+    LS_GUARD = "pumpops_promo_guard", LS_GF = "pumpops_grandfathered",
+    LS_SEEN = "pumpops_seen_v110";
+var PROMO_SALT = "pumpops·promo·v1";
+var PROMO_HASHES = ["f41c24ea93ffb1e1952e3596514132a134d7858c464f912884975f39a2a22673", "1659739c9a42f7242a184aaab562af3cdf89f9404505b53521e6a493926f05a8"];
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function hasPromo() { return lsGet(LS_PROMO) === "1"; }
+function hasGF() { return !!lsGet(LS_GF); }
+function isPro() { return lsGet(LS_PRO) === "1" || hasPromo() || hasGF(); }
+function proSource() {
+  if (hasGF()) return "grandfathered";
+  if (lsGet(LS_PRO) === "1") return "purchase";
+  if (hasPromo()) return "promo";
+  return "free";
 }
+function sha256hex(ascii){
+  function rr(v, a){ return (v >>> a) | (v << (32 - a)); }
+  const K = [
+    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const str = unescape(encodeURIComponent(ascii));
+  const len = str.length;
+  const bytes = [];
+  for(let i = 0; i < len; i++) bytes.push(str.charCodeAt(i) & 0xff);
+  const bitLen = len * 8;
+  bytes.push(0x80);
+  while(bytes.length % 64 !== 56) bytes.push(0);
+  bytes.push(0, 0, 0, 0);
+  bytes.push((bitLen >>> 24) & 0xff, (bitLen >>> 16) & 0xff, (bitLen >>> 8) & 0xff, bitLen & 0xff);
+  const w = new Array(64);
+  for(let block = 0; block < bytes.length; block += 64){
+    for(let t = 0; t < 16; t++)
+      w[t] = (bytes[block + t*4] << 24) | (bytes[block + t*4 + 1] << 16) | (bytes[block + t*4 + 2] << 8) | bytes[block + t*4 + 3];
+    for(let t = 16; t < 64; t++){
+      const s0 = rr(w[t-15], 7) ^ rr(w[t-15], 18) ^ (w[t-15] >>> 3);
+      const s1 = rr(w[t-2], 17) ^ rr(w[t-2], 19) ^ (w[t-2] >>> 10);
+      w[t] = (w[t-16] + s0 + w[t-7] + s1) | 0;
+    }
+    let a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+    for(let t = 0; t < 64; t++){
+      const S1 = rr(e, 6) ^ rr(e, 11) ^ rr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[t] + w[t]) | 0;
+      const S0 = rr(a, 2) ^ rr(a, 13) ^ rr(a, 22);
+      const mj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + mj) | 0;
+      h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+    }
+    H = [(H[0]+a)|0, (H[1]+b)|0, (H[2]+c)|0, (H[3]+d)|0, (H[4]+e)|0, (H[5]+f)|0, (H[6]+g)|0, (H[7]+h)|0];
+  }
+  return H.map(x => ('0000000' + (x >>> 0).toString(16)).slice(-8)).join('');
+}
+function checkGrandfather() {
+  if (hasGF()) return true;
+  if (lsGet(LS_SEEN)) return false; /* not the first run of this build */
+  try {
+    if (window.AndroidBridge && typeof AndroidBridge.getFirstInstallTime === "function") {
+      var t = Number(AndroidBridge.getFirstInstallTime());
+      if (isFinite(t) && t > 0 && t < FLIP_CUTOFF_MS) {
+        lsSet(LS_GF, JSON.stringify({ at: new Date().toISOString(), install: t }));
+        return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+checkGrandfather();
+
+/* ================= navigation ================= */
+var TOPVIEWS = ["calc", "nozzles", "drills", "rigs", "more"];
+function go(view) { window.__subKind = ""; showView(view); }
+var CALC_PAGES = ["pdp", "standpipe", "relay", "hydrant", "rural", "fireflow"];
 function seg(group, page) {
-  ["pdp", "standpipe", "relay"].forEach(function (p) {
+  CALC_PAGES.forEach(function (p) {
     $("seg-" + p).classList.toggle("on", p === page);
     $("tab-" + p).classList.toggle("on", p === page);
   });
   if (page === "pdp") calcPDP();
   if (page === "standpipe") calcSP();
   if (page === "relay") calcRelay();
+  if (page === "hydrant") { renderHydrant(); calcHydrant(); }
+  if (page === "rural") { calcShuttle(); calcDraft(); }
+  if (page === "fireflow") { calcIowa(); calcNFA(); }
 }
 
 /* ================= PDP calculator ================= */
@@ -831,10 +1324,14 @@ function calcFog() {
   var rated = num("fg-rated", 0), ratedNp = num("fg-ratednp", 0), np = num("fg-np", 0);
   if (ratedNp <= 0 || np < 0) { $("fg-result").innerHTML = '<p class="note">Enter the rated pressure from the nozzle\'s rating plate.</p>'; return; }
   var f = fogFlow(rated, ratedNp, np);
+  var nr = fogNR(f, np);
   $("fg-result").innerHTML =
     '<div><span class="big">' + fmt(f, 0) + '</span> <span class="unit">gpm at ' + fmt(np, 0) + ' psi</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Nozzle reaction</td><td>" + fmt(nr, 0) + " lb</td></tr></table>" +
     '<div class="math">Flow = rated × √(actual ÷ rated NP) = ' + fmt(rated, 0) + " × √(" + fmt(np, 0) + " ÷ " + fmt(ratedNp, 0) + ") = " + fmt(f) + " gpm</div>" +
-    '<p class="note">Flow through a fixed orifice follows the square root of pressure — drop the pressure 25% and you lose about 13% of the flow, not 25%.</p>';
+    '<div class="math">NR = 0.0505 × Q × √NP = 0.0505 × ' + fmt(f) + " × √" + fmt(np, 0) + " = " + fmt(nr) + " lb</div>" +
+    '<p class="note">Flow through a fixed orifice follows the square root of pressure — drop the pressure 25% and you lose about 13% of the flow, not 25%. Reaction is the pushback the nozzle team holds — over ~60 lb wants a second firefighter on the line.</p>';
 }
 </script>
 <script>
@@ -845,7 +1342,7 @@ function hoseLabel(d) {
   for (var i = 0; i < HOSE_C.length; i++) if (HOSE_C[i].d === String(d)) return HOSE_C[i].label;
   return d + "″";
 }
-var DRILL_CATS = ["Friction loss", "Pump pressure", "Nozzle flow", "Elevation", "Relay", "Standpipe"];
+var DRILL_CATS = ["Friction loss", "Pump pressure", "Nozzle flow", "Elevation", "Relay", "Standpipe", "Theory"];
 function genDrill() {
   var cat = pick(DRILL_CATS);
   var d = { cat: cat, unit: "psi", tolPct: 0 };
@@ -934,6 +1431,7 @@ function gradeDrill() {
     '<p class="note">Grading window: ±' + fmt(curDrill.tol, 0) + " " + curDrill.unit + ". You answered " + fmt(v, 1) + ".</p>" +
     '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="newDrill()">Next drill</button></div>';
   renderDrillStats();
+  if (typeof XP !== "undefined") XP.success();
 }
 function drillStats() {
   var attempts = store.get("attempts", []);
@@ -953,12 +1451,16 @@ function renderDrillStats() {
       '<div class="d">' + (mine.length ? ok + " of " + mine.length + " correct (" + Math.round(100 * ok / mine.length) + "%)" : "No drills yet") + "</div></div></div>";
   });
   $("dr-cats").innerHTML = cats;
-  var hist = s.attempts.slice(-15).reverse();
+  var histAll = s.attempts.slice(-15).reverse();
+  var hist = isPro() ? histAll : histAll.slice(0, 5);
   $("dr-history").innerHTML = hist.length ? hist.map(function (a) {
     return '<div class="item"><div class="grow"><div class="t" style="font-size:var(--fs-label)">' + esc(a.cat) + '</div>' +
       '<div class="d">' + new Date(a.ts).toLocaleDateString() + " · answer " + a.answer + " " + a.unit + '</div></div>' +
       '<span class="' + (a.ok ? "good" : "bad") + '">' + (a.ok ? "Correct" : "Missed") + "</span></div>";
   }).join("") : '<div class="empty">No drills yet — your history builds as you train.</div>';
+  var hl = $("dr-history-lock");
+  if (hl) hl.innerHTML = (!isPro() && histAll.length > 5)
+    ? '<div class="card lockcard"><p class="note">The free version shows your latest 5 drills. Pro shows the full history.</p><div style="height:var(--sp-2)"></div><button class="btn block" onclick="openPro(\'drills\')">Unlock Pro — $0.99</button></div>' : "";
 }
 function clearHistory() {
   if (!confirm("Clear all drill history and stats?")) return;
@@ -1002,6 +1504,10 @@ function renderRigs() {
     h += "</div>";
   });
   $("rig-list").innerHTML = h || '<div class="empty">No apparatus saved yet.</div>';
+  var lk = $("rig-lock");
+  if (lk) lk.innerHTML = (!isPro() && rigs.length >= FREE_RIGS)
+    ? '<div class="card lockcard"><h3>Apparatus limit reached <span class="probadge">PRO</span></h3><p class="note">The free version holds ' + FREE_RIGS + ' apparatus. Pro holds as many as your department runs — $0.99, one time. Your saved rigs stay fully usable either way.</p><button class="btn primary block" onclick="openPro(\'rigs\')">Unlock Pro — $0.99</button></div>'
+    : "";
 }
 function findRig(rigs, id) { for (var i = 0; i < rigs.length; i++) if (rigs[i].id === id) return rigs[i]; return null; }
 function loadPreconnect(rigId, pcId) {
@@ -1030,12 +1536,13 @@ function deletePreconnect(rigId, pcId) {
 }
 
 /* ================= sheet editors ================= */
-function openSheet(html) { $("sheet").innerHTML = html; $("sheet-wrap").classList.add("open"); }
-function closeSheet() { $("sheet-wrap").classList.remove("open"); }
+function openSheet(html) { $("sheet").innerHTML = html; $("sheet-wrap").classList.add("open"); syncSub(); }
+function closeSheet() { $("sheet-wrap").classList.remove("open"); syncSub(); }
 $("sheet-wrap").addEventListener("click", function (e) { if (e.target === $("sheet-wrap")) closeSheet(); });
 function uid(p) { return p + "-" + Date.now().toString(36) + Math.floor(Math.random() * 9999); }
 function openRigEditor() {
-  openSheet('<h3>Add apparatus</h3>' +
+  if (!isPro() && getRigs().length >= FREE_RIGS) { openPro("rigs"); return; }
+  openSheet('<button class="sheetback" onclick="closeSheet()">‹ Rigs</button><h3>Add apparatus</h3>' +
     '<label class="f">Apparatus name (e.g. Engine 2, Ladder 1)</label>' +
     '<input type="text" id="ed-rigname" placeholder="Engine 2">' +
     '<div style="height:var(--sp-4)"></div>' +
@@ -1047,6 +1554,7 @@ function saveRig() {
   var name = $("ed-rigname").value.trim();
   if (!name) { alert("Give the apparatus a name first."); return; }
   var rigs = getRigs();
+  if (!isPro() && rigs.length >= FREE_RIGS) { closeSheet(); openPro("rigs"); return; }
   rigs.push({ id: uid("rig"), name: name, preconnects: [] });
   saveRigs(rigs); closeSheet(); renderRigs();
 }
@@ -1056,7 +1564,7 @@ function openPreconnectEditor(rigId, pcId) {
   var pc = null;
   if (pcId) rig.preconnects.forEach(function (p) { if (p.id === pcId) pc = p; });
   pc = pc || { name: "", dia: "1.75", customC: "", len: 200, flow: 150, np: 100, pair: false };
-  openSheet("<h3>" + (pcId ? "Edit" : "Add") + " preconnect — " + esc(rig.name) + "</h3>" +
+  openSheet('<button class="sheetback" onclick="closeSheet()">‹ Rigs</button>' + "<h3>" + (pcId ? "Edit" : "Add") + " preconnect — " + esc(rig.name) + "</h3>" +
     '<label class="f">Preconnect name</label>' +
     '<input type="text" id="ed-pcname" value="' + esc(pc.name) + '" placeholder="Crosslay 1">' +
     '<label class="f">Hose diameter</label>' +
@@ -1120,6 +1628,7 @@ function resetAll() {
 (function init() {
   $("sp-dia").innerHTML = hoseOptions("1.75");
   $("rl-dia").innerHTML = hoseOptions("5");
+  $("df-dia").innerHTML = hoseOptions("5");
   var tipOpts = "";
   TIPS.forEach(function (t) { tipOpts += '<option value="' + t.v + '"' + (t.v === 1 ? " selected" : "") + ">" + t.t + "</option>"; });
   $("nz-tip").innerHTML = tipOpts;
@@ -1131,5 +1640,639 @@ function resetAll() {
   newDrill(); renderDrillStats(); renderRigs(); applyMotion();
 })();
 </script>
+<script>
+"use strict";
+/* ================= PRO UI / BILLING / PROMO (v1.1) =================
+   Bridge contract (fleet-identical, RowOnce v1.1.1): the web core calls
+   BillingBridge.buy() / restore() / refresh() with ZERO arguments;
+   native pushes state as a JSON STRING through window.__onBilling.
+   No bridge (preview) settles honestly and NEVER fake-unlocks. */
+var billingSeq = 0;
+function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function sheetOpen() { var w = $("sheet-wrap"); return !!(w && w.classList.contains("open")); }
+function syncSub() {
+  var sub = !!window.__subKind || sheetOpen() || (typeof window.__drillActive === "function" && window.__drillActive());
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+}
+function showView(view) {
+  var all = TOPVIEWS.concat(["home", "pro"]);
+  all.forEach(function (v) {
+    var el = $("view-" + v); if (el) el.classList.toggle("active", v === view);
+    var nb = $("nav-" + v); if (nb) nb.classList.toggle("on", v === view);
+  });
+  window.__curView = view;
+  var el2 = $("view-" + view); if (el2) el2.scrollTop = 0;
+  if (view === "drills" && typeof renderDrillStats === "function") renderDrillStats();
+  if (view === "drills" && typeof renderDrillHome === "function") renderDrillHome();
+  if (view === "rigs" && typeof renderRigs === "function") renderRigs();
+  if (view === "stats" && typeof renderStats === "function") renderStats();
+  if (view === "pro") renderProState();
+  syncSub();
+}
+function openPro(from) {
+  var t = (TOPVIEWS.indexOf(from) >= 0 || from === "home") ? from
+    : (TOPVIEWS.indexOf(window.__curView) >= 0 ? window.__curView : "more");
+  window.__backTarget = t; window.__subKind = "pro";
+  $("pro-back").textContent = "‹ " + cap1(t);
+  showView("pro");
+}
+function openHome(fromMore) {
+  if (fromMore) {
+    window.__backTarget = "more"; window.__subKind = "home";
+    $("home-back").style.display = ""; $("home-back").textContent = "‹ More";
+  } else {
+    window.__subKind = ""; $("home-back").style.display = "none";
+  }
+  showView("home");
+}
+window.PRBack = function () {
+  if (sheetOpen()) { closeSheet(); return; }
+  if (typeof window.__drillBack === "function" && window.__drillBack()) return;
+  if (window.__subKind) { var t = window.__backTarget || "more"; window.__subKind = ""; showView(t); }
+};
+window.__onNativeResume = function () { renderProState(); };
+
+/* ---------- Pro state rendering ---------- */
+function renderProState() {
+  var src = proSource(), pro = src !== "free";
+  var title = $("pro-state-title"), sub = $("pro-state-sub");
+  if (title) {
+    if (src === "grandfathered") {
+      title.textContent = "Pro — grandfathered";
+      sub.textContent = "You bought Pump Ops Trainer when it was a paid app, so Pro is on for you permanently — every feature, no paywall, ever. Thank you.";
+    } else if (src === "promo") {
+      title.textContent = "Pro — promo code";
+      sub.textContent = "Turned on by a promo code on this device. The hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on. Thank you.";
+    } else if (src === "purchase") {
+      title.textContent = "Pro is on";
+      sub.textContent = "The hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on. Thank you.";
+    } else {
+      title.textContent = "Free version";
+      sub.textContent = "Every calculator, the nozzle tools, fire flow, rural water and all practice drills are free. Pro adds the hydrant flow-test log & reports, printable pump cards, timed exam mode, unlimited apparatus, export and full drill history — $0.99, one time.";
+    }
+  }
+  var bw = $("pro-buy-wrap"); if (bw) bw.style.display = pro ? "none" : "block";
+  var pc = $("promo-pro-card"); if (pc) pc.style.display = pro ? "none" : "block";
+  var mw = $("promo-more-wrap"); if (mw) mw.style.display = pro ? "none" : "block";
+  var gn = $("pro-gf-note"); if (gn) gn.style.display = src === "grandfathered" ? "block" : "none";
+  var hn = $("home-gf-note"); if (hn) hn.style.display = src === "grandfathered" ? "block" : "none";
+  var ml = $("more-pro-label"), mh = $("more-pro-hint"), mb = $("more-pro-btn");
+  if (ml) {
+    ml.textContent = src === "grandfathered" ? "Pro — grandfathered"
+      : src === "promo" ? "Pro — promo code"
+      : src === "purchase" ? "Pro — active" : "Free version";
+    mh.textContent = pro ? "Hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on."
+      : "Every calculator, the nozzle tools, fire flow, rural water and all practice drills are free. Pro adds the hydrant log & reports, pump cards, exam mode, unlimited apparatus, export and full drill history — $0.99, one time.";
+    mb.textContent = pro ? "Pro ✓" : "See Pro";
+  }
+  if (window.__curView === "rigs" && typeof renderRigs === "function") renderRigs();
+  if (window.__curView === "drills" && typeof renderDrillHome === "function") renderDrillHome();
+  if (window.__curView === "stats" && typeof renderStats === "function") renderStats();
+  if (window.__curView === "drills" && typeof renderDrillStats === "function") renderDrillStats();
+  if (typeof renderHydrant === "function") renderHydrant();
+  if (window.__curView === "drills" && typeof renderExamHome === "function" && !window.__drillActive()) renderExamHome();
+}
+
+/* ---------- Promo codes (PROMO-STANDARD) ---------- */
+
+
+
+
+/* ---------- Billing (0-arg calls; string pushes) ---------- */
+function billingLine(txt) {
+  var a = $("billing-status"); if (a) a.textContent = txt;
+  var b = $("more-billing-status"); if (b) b.textContent = txt;
+}
+function buyPro() {
+  if (isPro()) { billingLine("Pro is already on for this device."); return; }
+  if (window.BillingBridge && BillingBridge.buy) {
+    billingLine("Opening App Store checkout…");
+    var seq = billingSeq;
+    setTimeout(function () {
+      if (billingSeq === seq && !isPro())
+        billingLine("App Store didn't respond — nothing was charged. Check your connection, or use Restore if you already bought Pro.");
+    }, 7000);
+    BillingBridge.buy();
+  } else {
+    billingLine("App Store billing isn't available in this preview — nothing was charged.");
+  }
+}
+function restorePurchase() {
+  if (window.BillingBridge && BillingBridge.restore) {
+    billingLine("Checking App Store for a past purchase…");
+    var seq = billingSeq;
+    setTimeout(function () {
+      if (billingSeq === seq && !isPro())
+        billingLine("App Store didn't respond — nothing was changed.");
+    }, 8000);
+    BillingBridge.restore();
+  } else billingLine("App Store billing isn't available in this preview.");
+}
+window.__onBilling = function (b) {
+  try {
+    if (!b) return;
+    if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { return; } }
+    billingSeq++;
+    if (b.owned) {
+      lsSet(LS_PRO, "1");
+      billingLine("Pro is active on this device.");
+    } else if (b.status === "ready") {
+      billingLine("App Store is ready" + (b.price ? " — Pro is " + b.price + ", one time." : "."));
+    } else if (b.status === "unavailable") {
+      billingLine(b.debug ? "App Store billing: unavailable (" + b.debug + ")" : "App Store billing is unavailable on this device right now.");
+    } else if (b.status === "connecting") {
+      billingLine("Connecting to App Store…");
+    }
+    renderProState();
+  } catch (e) {}
+};
+
+/* ---------- Export (Pro) ---------- */
+function exportRecord() {
+  if (!isPro()) { openPro("rigs"); return; }
+  var rigs = getRigs(), atts = store.get("attempts", []);
+  var L = ["Pump Ops Trainer — apparatus & drill record", "Exported " + new Date().toLocaleString(), ""];
+  rigs.forEach(function (rig) {
+    L.push("APPARATUS: " + rig.name);
+    rig.preconnects.forEach(function (pc) {
+      var c = pc.dia === "custom" ? (parseFloat(pc.customC) || 0) : hoseC(pc.dia);
+      var fl = fricLoss(c, pc.flow, pc.len, pc.pair);
+      var pdp = pumpPressure(pc.np, fl, 0, 0);
+      L.push("  " + pc.name + " — " + (pc.dia === "custom" ? "Custom C " + c : hoseLabel(pc.dia)) + ", " + pc.len + " ft, " + pc.flow + " gpm, NP " + pc.np + (pc.pair ? ", siamesed pair" : "") + " -> flat-ground PDP ~ " + fmt(pdp, 0) + " psi (FL " + fmt(fl) + ")");
+    });
+    L.push("");
+  });
+  var ok = atts.filter(function (a) { return a.ok; }).length;
+  L.push("DRILLS: " + atts.length + " answered, " + (atts.length ? Math.round(100 * ok / atts.length) + "%" : "—") + " correct, best streak " + store.get("bestStreak", 0));
+  var text = L.join("\n");
+  if (window.AndroidBridge && AndroidBridge.saveTextFile) {
+    AndroidBridge.saveTextFile("pump-ops-record.txt", text);
+    $("export-note").textContent = "Saved pump-ops-record.txt — look in the app's downloads folder.";
+  } else {
+    var blob = new Blob([text], { type: "text/plain" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "pump-ops-record.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    $("export-note").textContent = "Export downloaded as pump-ops-record.txt.";
+  }
+}
+
+/* ---------- First run of the flip build ---------- */
+(function flipInit() {
+  renderProState();
+  if (window.BillingBridge && BillingBridge.refresh) { try { BillingBridge.refresh(); } catch (e) {} }
+  if (!lsGet(LS_SEEN)) { lsSet(LS_SEEN, "1"); openHome(false); }
+})();
+</script>
+<script>
+"use strict";
+/* ================= v1.2: HYDRANT / RURAL / FIRE FLOW / EXAM / PRINT / REVIEW ================= */
+
+/* ---------- shared print path (fleet printReport bridge pattern) ---------- */
+function printDoc(html, title) {
+  if (window.AndroidBridge && AndroidBridge.printReport) { AndroidBridge.printReport(html, title); return true; }
+  var blob = new Blob([html], { type: "text/html" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = title.replace(/[^A-Za-z0-9]+/g, "-") + ".html";
+  document.body.appendChild(a); a.click(); a.remove();
+  return false;
+}
+var PRINT_CSS = "body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:28px;font-size:13px}" +
+  "h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:18px 0 6px}.sub{color:#555;margin-bottom:14px}" +
+  "table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #999;padding:5px 7px;text-align:left;font-size:12.5px}" +
+  "th{background:#eee}.big{font-size:22px;font-weight:800}.card{border:1.5px solid #333;border-radius:8px;padding:14px 16px;margin-bottom:16px}" +
+  ".disc{color:#555;font-size:11px;margin-top:16px;border-top:1px solid #bbb;padding-top:8px}";
+function printShell(title, bodyHtml) {
+  return "<!DOCTYPE html><html><head><meta charset='utf-8'><title>" + esc(title) + "</title><style>" + PRINT_CSS + "</style></head><body>" + bodyHtml +
+    "<p class='disc'>TRAINING AID ONLY — Pump Ops Trainer. Verify against your department SOPs, apparatus placards and your own flow-tested equipment. Generated " +
+    new Date().toLocaleString() + ".</p></body></html>";
+}
+
+/* ---------- Hydrant flow test (Pro, NFPA 291) ---------- */
+function getHydrants() { return store.get("hydrants", []); }
+function renderHydrant() {
+  var pro = isPro();
+  var lk = $("hyd-lock");
+  if (lk) lk.innerHTML = pro ? "" :
+    '<div class="card lockcard"><h3>Hydrant flow tests <span class="probadge">PRO</span></h3>' +
+    '<p class="note">Pro runs NFPA 291 flow tests — pitot flow, available flow at 20 psi, hydrant class — and keeps the log per hydrant with a printable report. The calculators stay free; the test log is the working tool.</p>' +
+    '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="openPro(\'calc\')">Unlock Pro — $0.99</button></div>';
+  var bd = $("hyd-body"); if (bd) bd.style.display = pro ? "" : "none";
+  renderHydrantLog();
+}
+function calcHydrant() {
+  if (!isPro()) { window.__hydLast = null; return; }
+  var label = ($("hy-label").value || "").trim() || "Unnamed hydrant";
+  var d = num("hy-dia", 0), c = parseFloat($("hy-coef").value) || 0.9;
+  var p = num("hy-pitot", 0), s = num("hy-static", 0), r = num("hy-residual", 0);
+  if (d <= 0 || s <= 0 || p < 0 || r < 0) { $("hy-result").innerHTML = '<p class="note">Enter the outlet size and the three pressures.</p>'; window.__hydLast = null; return; }
+  var q = pitotFlow(c, d, p);
+  var q20 = nfpa291Available(q, s, r);
+  var hc = hydrantClass(q20);
+  window.__hydLast = { label: label, dia: d, coef: c, pitot: p, static: s, residual: r, flow: q, avail: q20, cls: hc.cls, color: hc.color };
+  var notes = "";
+  if (r <= 20) notes = '<p class="note">The residual is already at or below 20 psi — the tested flow is the available flow; no projection applies.</p>';
+  else if (s > r && (s - r) / s < 0.25) notes = '<div class="warn">The residual dropped only ' + fmt(100 * (s - r) / s, 0) + '% — NFPA 291 asks for at least a 25% drop for a reliable projection. Flow more water and re-test.</div>';
+  $("hy-result").innerHTML =
+    '<div><span class="big">' + fmt(q20, 0) + '</span> <span class="unit">gpm available at 20 psi residual</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Flow at the test</td><td>" + fmt(q, 0) + " gpm</td></tr>" +
+    "<tr><td>Static / residual</td><td>" + fmt(s, 0) + " / " + fmt(r, 0) + " psi</td></tr>" +
+    "<tr><td>Hydrant class (NFPA 291)</td><td>Class " + hc.cls + " — " + hc.color + "</td></tr></table>" +
+    '<div class="math">Q = 29.83 × c × d² × √p = 29.83 × ' + c + " × " + d + "² × √" + fmt(p, 0) + " = " + fmt(q) + " gpm</div>" +
+    (r > 20 ? '<div class="math">Q₂₀ = Q × ((S − 20) ÷ (S − R))<sup>0.54</sup> = ' + fmt(q, 0) + " × ((" + fmt(s, 0) + " − 20) ÷ (" + fmt(s, 0) + " − " + fmt(r, 0) + "))<sup>0.54</sup> = " + fmt(q20, 0) + " gpm</div>" : "") +
+    notes +
+    '<p class="note">Class is read off the available flow at 20 psi: AA ≥ 1,500 · A 1,000–1,499 · B 500–999 · C under 500 gpm.</p>';
+}
+function saveHydrantTest() {
+  if (!isPro()) { openPro("calc"); return; }
+  calcHydrant();
+  var t = window.__hydLast;
+  if (!t) { alert("Run the test first — enter the three pressures."); return; }
+  var list = getHydrants();
+  var rec = { id: uid("hy"), ts: Date.now() };
+  for (var k in t) rec[k] = t[k];
+  list.unshift(rec);
+  store.set("hydrants", list);
+  renderHydrantLog();
+  alert("Saved to the hydrant log.");
+}
+function renderHydrantLog() {
+  var el = $("hyd-log");
+  if (!el) return;
+  if (!isPro()) { el.innerHTML = ""; return; }
+  var list = getHydrants();
+  if (!list.length) { el.innerHTML = '<div class="empty">No tests saved yet — flow-test a hydrant and save it here.</div>'; return; }
+  el.innerHTML = list.map(function (t) {
+    return '<div class="item"><div class="grow"><div class="t">' + esc(t.label) + '</div>' +
+      '<div class="d">' + new Date(t.ts).toLocaleDateString() + " · pitot " + fmt(t.pitot, 0) + " psi on " + t.dia + "″ (c " + t.coef + ") · static " + fmt(t.static, 0) + " / residual " + fmt(t.residual, 0) +
+      "<br>Flow " + fmt(t.flow, 0) + " gpm · <strong>" + fmt(t.avail, 0) + " gpm at 20 psi — Class " + t.cls + " (" + t.color + ")</strong></div></div>" +
+      '<button class="btn small primary" onclick="printHydrantReport(\'' + t.id + '\')">Report</button>' +
+      '<button class="btn small danger" onclick="deleteHydrant(\'' + t.id + '\')">✕</button></div>';
+  }).join("");
+}
+function deleteHydrant(id) {
+  if (!confirm("Delete this hydrant test from the log?")) return;
+  store.set("hydrants", getHydrants().filter(function (t) { return t.id !== id; }));
+  renderHydrantLog();
+}
+function hydrantReportHTML(t) {
+  var body = "<h1>Hydrant Flow Test — NFPA 291</h1><div class='sub'>" + esc(t.label) + " · tested " + new Date(t.ts).toLocaleString() + "</div>" +
+    "<div class='card'><div class='big'>" + fmt(t.avail, 0) + " gpm available at 20 psi residual</div>" +
+    "<p>Hydrant class: <strong>Class " + t.cls + " (" + t.color + " bonnet)</strong> — AA ≥ 1,500 · A 1,000–1,499 · B 500–999 · C under 500 gpm.</p>" +
+    "<table><tr><th>Reading</th><th>Value</th></tr>" +
+    "<tr><td>Outlet</td><td>" + t.dia + " in, coefficient " + t.coef + "</td></tr>" +
+    "<tr><td>Pitot pressure</td><td>" + fmt(t.pitot, 0) + " psi</td></tr>" +
+    "<tr><td>Static pressure</td><td>" + fmt(t.static, 0) + " psi</td></tr>" +
+    "<tr><td>Residual pressure</td><td>" + fmt(t.residual, 0) + " psi</td></tr>" +
+    "<tr><td>Flow at test</td><td>" + fmt(t.flow, 0) + " gpm</td></tr></table>" +
+    "<p>Q = 29.83 × c × d² × √p = " + fmt(t.flow, 0) + " gpm · Q₂₀ = Q × ((S − 20) ÷ (S − R))^0.54 = " + fmt(t.avail, 0) + " gpm (NFPA 291, Hazen-Williams projection).</p></div>";
+  return printShell("Hydrant flow test — " + t.label, body);
+}
+function printHydrantReport(id) {
+  if (!isPro()) { openPro("calc"); return; }
+  var t = null;
+  getHydrants().forEach(function (x) { if (x.id === id) t = x; });
+  if (t) printDoc(hydrantReportHTML(t), "Hydrant flow test — " + t.label);
+}
+
+/* ---------- Rural water: shuttle + drafting (Free) ---------- */
+function calcShuttle() {
+  var cap = num("sh-cap", 0), usablePct = num("sh-usable", 0);
+  var fill = num("sh-fill", 0), dump = num("sh-dump", 0), travel = num("sh-travel", 0);
+  var k = parseFloat($("sh-k").value) || 0.9;
+  var tankers = Math.max(1, parseInt($("sh-tankers").value) || 1);
+  var target = num("sh-target", 0);
+  var r = shuttleCalc(cap, usablePct, fill, dump, travel, k);
+  if (r.cycle <= 0) { $("sh-result").innerHTML = '<p class="note">Enter the cycle times.</p>'; return; }
+  var total = r.perTanker * tankers;
+  var need = target > 0 && r.perTanker > 0 ? Math.ceil(target / r.perTanker) : 0;
+  $("sh-result").innerHTML =
+    '<div><span class="big">' + fmt(total, 0) + '</span> <span class="unit">gpm sustained with ' + tankers + (tankers === 1 ? " tanker" : " tankers") + "</span></div>" +
+    '<table class="breakdown">' +
+    "<tr><td>Usable water per trip</td><td>" + fmt(r.usable, 0) + " gal</td></tr>" +
+    "<tr><td>Cycle time (fill " + fmt(fill) + " + dump " + fmt(dump) + " + travel " + fmt(2 * travel) + ")</td><td>" + fmt(r.cycle) + " min</td></tr>" +
+    "<tr><td>Sustained flow per tanker</td><td>" + fmt(r.perTanker, 0) + " gpm</td></tr>" +
+    (target > 0 ? "<tr><td>Tankers needed for " + fmt(target, 0) + " gpm</td><td>" + need + "</td></tr>" : "") +
+    "</table>" +
+    '<div class="math">Flow per tanker = usable × k ÷ cycle = ' + fmt(r.usable, 0) + " × " + k + " ÷ " + fmt(r.cycle) + " = " + fmt(r.perTanker) + " gpm</div>" +
+    '<p class="note">One tanker alone rarely holds a working fire flow — the shuttle is a fleet number. Add a spare tanker over the calculated count for traffic, a slow fill site, or a breakdown.</p>';
+}
+function calcDraft() {
+  var dia = $("df-dia").value;
+  var c = hoseC(dia);
+  var lift = num("df-lift", 0), flow = num("df-flow", 0), len = num("df-len", 0), pdp = num("df-pdp", 0);
+  var r = draftCalc(lift, c, flow, len);
+  var npdp = pdp + r.vacPsi;
+  var verdict;
+  if (r.headFt >= 33.9) verdict = '<div class="warn">Past the theoretical maximum lift of 33.9 ft — the atmosphere cannot push water this high at sea level. Move the pump closer to the water or relay.</div>';
+  else if (r.headFt > 25) verdict = '<div class="warn">Beyond the practical maximum of about 25 ft of total head — expect weak, unreliable flow. Cut the lift or the suction run.</div>';
+  else if (r.headFt > 15) verdict = '<p class="note">Workable, but past the dependable 15 ft — the pump will deliver well under its rated capacity here.</p>';
+  else verdict = '<p class="note">Inside the dependable range — NFPA 1901 rates pump capacity at 10 ft of lift.</p>';
+  $("df-result").innerHTML =
+    '<div><span class="big">' + fmt(npdp, 0) + '</span> <span class="unit">psi net pump pressure at draft</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Suction friction loss (" + len + " ft at " + fmt(flow, 0) + " gpm)</td><td>" + fmt(r.flPsi) + " psi</td></tr>" +
+    "<tr><td>Lift</td><td>" + fmt(lift) + " ft</td></tr>" +
+    "<tr><td>Total head to overcome (lift + friction)</td><td>" + fmt(r.headFt) + " ft</td></tr>" +
+    "<tr><td>Vacuum needed</td><td>" + fmt(r.vacPsi) + " psi · " + fmt(r.vacInHg) + " inHg</td></tr>" +
+    "<tr><td>Wanted discharge pressure</td><td>" + fmt(pdp, 0) + " psi</td></tr>" +
+    '<tr class="total"><td>Net pump pressure</td><td>' + fmt(npdp) + " psi</td></tr></table>" +
+    '<div class="math">FL = ' + c + " × " + fmt(flow / 100, 2) + "² × " + fmt(len / 100, 2) + " = " + fmt(r.flPsi) + " psi = " + fmt(r.flFt) + " ft of head · head = " + fmt(lift) + " + " + fmt(r.flFt) + " = " + fmt(r.headFt) + " ft · vacuum = 0.434 × head = " + fmt(r.vacPsi) + " psi · NPDP = PDP + vacuum</div>" +
+    verdict;
+}
+
+/* ---------- Needed Fire Flow (Free) ---------- */
+function calcIowa() {
+  var L = num("io-l", 0), W = num("io-w", 0), H = num("io-h", 0), pct = num("io-pct", 0);
+  var v = iowaNFF(L, W, H, pct);
+  var vol = L * W * H;
+  $("io-result").innerHTML =
+    '<div><span class="big">' + fmt(v, 0) + '</span> <span class="unit">gpm needed fire flow — Iowa State</span></div>' +
+    '<div class="math">Volume = ' + fmt(L, 0) + " × " + fmt(W, 0) + " × " + fmt(H, 0) + " = " + fmt(vol, 0) + " ft³ · NFF = volume ÷ 100 × " + fmt(pct, 0) + "% involved = " + fmt(v) + " gpm</div>" +
+    '<p class="note">The Iowa formula prices the involved volume only — no exposure allowance. For tall, open spaces it runs higher than the NFA area method; for ventilated fires it runs low.</p>';
+}
+function calcNFA() {
+  var L = num("nf-l", 0), W = num("nf-w", 0), fl = num("nf-floors", 0), pct = num("nf-pct", 0), exp = Math.max(0, parseInt($("nf-exp").value) || 0);
+  var r = nfaNFF(L, W, fl, pct, exp);
+  $("nf-result").innerHTML =
+    '<div><span class="big">' + fmt(r.total, 0) + '</span> <span class="unit">gpm needed fire flow — NFA</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Fire area flow (" + fmt(L, 0) + " × " + fmt(W, 0) + " ÷ 3 × " + fmt(fl, 0) + " floors × " + fmt(pct, 0) + "%)</td><td>" + fmt(r.base, 0) + " gpm</td></tr>" +
+    "<tr><td>Exposures (" + exp + " × 25% of base)</td><td>" + fmt(r.total - r.base, 0) + " gpm</td></tr>" +
+    '<tr class="total"><td>Needed fire flow</td><td>' + fmt(r.total, 0) + " gpm</td></tr></table>" +
+    '<div class="math">NFF = (L × W ÷ 3) × floors × % involved × (1 + 0.25 × exposures)</div>' +
+    '<p class="note">A size-up estimate, not an order — construction, fuel load and compartmentation move the real number. Round up to what your attack and supply can actually deliver.</p>';
+}
+
+/* ---------- Pump cards + drill report (Pro print) ---------- */
+function pumpCardHTML(rig) {
+  var rows = rig.preconnects.map(function (pc) {
+    var c = pc.dia === "custom" ? (parseFloat(pc.customC) || 0) : hoseC(pc.dia);
+    var fl = fricLoss(c, pc.flow, pc.len, pc.pair);
+    var pdp = pumpPressure(pc.np, fl, 0, 0);
+    return "<tr><td>" + esc(pc.name) + "</td><td>" + (pc.dia === "custom" ? "Custom C " + c : hoseLabel(pc.dia)) + "</td><td>" + pc.len + " ft</td><td>" + pc.flow + " gpm</td><td>" + pc.np + " psi</td><td>" + fmt(fl) + " psi</td><td><strong>" + fmt(pdp, 0) + " psi</strong></td></tr>";
+  }).join("");
+  return "<div class='card'><h1>Pump Card — " + esc(rig.name) + "</h1><div class='sub'>Flat-ground pump discharge pressures from the saved preconnects. Elevation and appliances are on top of these numbers.</div>" +
+    "<table><tr><th>Preconnect</th><th>Hose</th><th>Length</th><th>Flow</th><th>Nozzle P</th><th>Friction loss</th><th>PDP</th></tr>" + rows + "</table>" +
+    "<p>FL = C × Q² × L (IFSTA coefficients; a siamesed pair is figured per line at half the total flow). PDP = NP + FL on flat ground.</p></div>";
+}
+function printPumpCards() {
+  if (!isPro()) { openPro("rigs"); return; }
+  var rigs = getRigs();
+  if (!rigs.length) { alert("Save an apparatus first."); return; }
+  printDoc(printShell("Pump cards", rigs.map(pumpCardHTML).join("")), "Pump Ops — pump cards");
+}
+function drillReportHTML() {
+  var s = drillStats();
+  var acc = s.n ? Math.round(100 * s.correct / s.n) + "%" : "—";
+  var catRows = DRILL_CATS.map(function (c) {
+    var mine = s.attempts.filter(function (a) { return a.cat === c; });
+    var ok = mine.filter(function (a) { return a.ok; }).length;
+    return "<tr><td>" + esc(c) + "</td><td>" + mine.length + "</td><td>" + ok + "</td><td>" + (mine.length ? Math.round(100 * ok / mine.length) + "%" : "—") + "</td></tr>";
+  }).join("");
+  var hist = s.attempts.slice(-25).reverse().map(function (a) {
+    return "<tr><td>" + new Date(a.ts).toLocaleDateString() + "</td><td>" + esc(a.cat) + "</td><td>" + a.answer + " " + a.unit + "</td><td>" + (a.ok ? "Correct" : "Missed") + "</td></tr>";
+  }).join("");
+  var exams = store.get("exams", []).slice(-10).reverse().map(function (e) {
+    return "<tr><td>" + new Date(e.ts).toLocaleDateString() + "</td><td>" + e.n + "</td><td>" + e.correct + "</td><td>" + fmt(e.pct, 0) + "%</td><td>" + (e.pass ? "PASS" : "FAIL") + "</td></tr>";
+  }).join("");
+  var body = "<h1>Drill Report — Pump Ops Trainer</h1><div class='sub'>Driver/operator practice record</div>" +
+    "<table><tr><th>Answered</th><th>Correct</th><th>Accuracy</th><th>Best streak</th></tr><tr><td>" + s.n + "</td><td>" + s.correct + "</td><td>" + acc + "</td><td>" + store.get("bestStreak", 0) + "</td></tr></table>" +
+    "<h2>By category</h2><table><tr><th>Category</th><th>Answered</th><th>Correct</th><th>Accuracy</th></tr>" + catRows + "</table>" +
+    (exams ? "<h2>Exam mode</h2><table><tr><th>Date</th><th>Questions</th><th>Correct</th><th>Score</th><th>Result</th></tr>" + exams + "</table>" : "") +
+    (hist ? "<h2>Recent drills</h2><table><tr><th>Date</th><th>Category</th><th>Answer</th><th>Result</th></tr>" + hist + "</table>" : "");
+  return printShell("Drill report", body);
+}
+function printDrillReport() {
+  if (!isPro()) { openPro("drills"); return; }
+  printDoc(drillReportHTML(), "Pump Ops — drill report");
+}
+
+/* ---------- Exam mode (Pro) ---------- */
+var THEORY = [
+ { q: "Pump discharge pressure (PDP) is figured as:", o: ["Nozzle pressure + friction loss + appliance loss ± elevation", "Nozzle pressure × friction loss", "Flow ÷ hose length × 100", "Static pressure − residual pressure"], a: 0, src: "IFSTA / Fire Engineering", why: "PDP = NP + FL + AL ± EL — every pump operator's basic equation." },
+ { q: "If the flow through a hose line doubles, friction loss:", o: ["Doubles", "Triples", "Quadruples", "Stays the same"], a: 2, src: "IFSTA", why: "FL follows Q² — twice the flow is four times the friction loss." },
+ { q: "In a relay, the receiving pumper's intake pressure must never drop below:", o: ["10 psi", "20 psi", "50 psi", "80 psi"], a: 1, src: "IFSTA", why: "20 psi residual minimum at the receiving intake; 20–30 psi is the desirable working range." },
+ { q: "The theoretical maximum drafting lift at sea level is about:", o: ["15 ft", "25 ft", "33.9 ft", "50 ft"], a: 2, src: "IFSTA", why: "Atmospheric pressure (14.7 psi) ÷ 0.434 psi per foot = 33.9 ft — a perfect-vacuum figure never reached in the field." },
+ { q: "The practical maximum drafting lift under good conditions is about:", o: ["10 ft", "15 ft", "25 ft", "33.9 ft"], a: 2, src: "IFSTA", why: "Friction, leaks and vapor pressure cut the 33.9 ft theoretical figure to roughly 25 ft practical, 15 ft dependable." },
+ { q: "NFPA 1901 rates a pump's capacity at what drafting lift?", o: ["5 ft", "10 ft", "15 ft", "20 ft"], a: 1, src: "NFPA 1901", why: "Rated capacity is measured at 10 ft of lift through 20 ft of suction hose." },
+ { q: "A vacuum gauge reads 22 inHg. The maximum lift it can support is about:", o: ["15 ft", "19 ft", "25 ft", "30 ft"], a: 2, src: "IFSTA", why: "Max lift = 1.13 × inHg = 1.13 × 22 ≈ 25 ft." },
+ { q: "Standard nozzle pressure for a smooth-bore handline is:", o: ["50 psi", "75 psi", "80 psi", "100 psi"], a: 0, src: "IFSTA", why: "50 psi smooth-bore handline; 80 psi smooth-bore master stream; 100 psi fog handline." },
+ { q: "Standard nozzle pressure for a fog handline is:", o: ["50 psi", "75 psi", "100 psi", "125 psi"], a: 2, src: "IFSTA", why: "Fog/combination handlines are rated at 100 psi (low-pressure fogs at 75)." },
+ { q: "For a smooth-bore nozzle, if nozzle pressure doubles, nozzle reaction:", o: ["Doubles", "Quadruples", "Increases by half", "Stays the same"], a: 0, src: "TFT / IFSTA", why: "NR = 1.57 × d² × NP — reaction is directly proportional to nozzle pressure." },
+ { q: "Fog nozzle reaction is figured with:", o: ["NR = 1.57 × d² × NP", "NR = 0.0505 × Q × √NP", "NR = Q² × C", "NR = NP ÷ flow"], a: 1, src: "TFT", why: "The fog form works from the actual flow: NR = 0.0505 × Q × √NP." },
+ { q: "Under the IFSTA appliance allowance, at flows of 350 gpm or more each wye or siamese costs:", o: ["0 psi", "5 psi", "10 psi", "25 psi"], a: 2, src: "IFSTA", why: "10 psi per appliance at 350+ gpm; under 350 gpm the allowance is 0. Master-stream appliances are 25 psi each at any flow." },
+ { q: "A master-stream appliance allowance is:", o: ["10 psi", "15 psi", "25 psi", "50 psi"], a: 2, src: "IFSTA", why: "25 psi per master-stream device, regardless of flow." },
+ { q: "Under NFPA 291, a hydrant flowing 1,200 gpm at 20 psi residual is:", o: ["Class AA — light blue", "Class A — green", "Class B — orange", "Class C — red"], a: 1, src: "NFPA 291", why: "A is 1,000–1,499 gpm (green). AA is 1,500+ (light blue), B 500–999 (orange), C under 500 (red)." },
+ { q: "The NFPA 291 outlet coefficient for a smooth, rounded hydrant outlet is:", o: ["0.7", "0.8", "0.9", "1.0"], a: 2, src: "NFPA 291", why: "0.9 smooth/rounded, 0.8 square/sharp, 0.7 projecting into the barrel." },
+ { q: "The NFPA 291 projection to 20 psi residual uses which exponent on the pressure ratio?", o: ["0.25", "0.54", "1.0", "2.0"], a: 1, src: "NFPA 291", why: "The Hazen-Williams exponent: Q₂₀ = Q × ((S − 20) ÷ (S − R))^0.54." },
+ { q: "The Iowa State needed-fire-flow formula divides what by 100?", o: ["Floor area", "Building volume", "Perimeter", "Flow in gpm"], a: 1, src: "Iowa State / USFA", why: "NFF = volume (L × W × H) ÷ 100, scaled by the percent involved." },
+ { q: "The NFA needed-fire-flow formula divides floor area by:", o: ["3", "10", "100", "250"], a: 0, src: "National Fire Academy", why: "NFF = (L × W ÷ 3) × floors × % involved, plus exposures." },
+ { q: "Under the NFA formula, each exposure adds:", o: ["10% of the base flow", "25% of the base flow", "50 gpm flat", "Nothing — exposures are separate"], a: 1, src: "National Fire Academy", why: "Each exposure — another floor, room or building — adds 25% of the base fire-area flow." },
+ { q: "A tanker shuttle's sustained flow per tanker equals:", o: ["Tank capacity × cycle time", "Usable gallons ÷ cycle time", "Cycle time ÷ tank capacity", "Fill rate + dump rate"], a: 1, src: "NFPA 1142 / IFSTA", why: "Sustained flow = usable gallons (about 90% of the tank) × efficiency ÷ total cycle minutes." },
+ { q: "Cavitation at the pump is caused by:", o: ["Too much discharge pressure", "The pump trying to move more water than the intake can supply", "A closed discharge valve", "Cold water"], a: 1, src: "IFSTA", why: "When demand outruns supply, intake pressure collapses, vapor bubbles form and implode — the gravel-in-the-pump sound." },
+ { q: "Water hammer is caused by:", o: ["Opening a valve slowly", "Closing a valve or nozzle too quickly", "Drafting from a pond", "Low tank water"], a: 1, src: "IFSTA", why: "A sudden stop converts the moving column's momentum into a pressure surge that can burst hose and fittings." },
+ { q: "The pressure governor / relief valve protects the system by:", o: ["Increasing pump speed automatically", "Holding discharge pressure steady and dumping excess pressure", "Priming the pump", "Cooling the pump"], a: 1, src: "IFSTA", why: "It holds the set pressure as lines open and close, and relieves dangerous surges." },
+ { q: "Class A foam concentrate is normally proportioned at:", o: ["0.1% to 1.0%", "3% to 6%", "10%", "Whatever the eductor is set to from the factory only"], a: 0, src: "IFSTA / NFPA", why: "Class A runs lean — 0.1–1.0%. Class B hydrocarbon fires use 3% (6% for polar solvents)." },
+ { q: "A standard in-line foam eductor typically needs what inlet pressure to work?", o: ["50 psi", "100 psi", "200 psi", "350 psi"], a: 2, src: "IFSTA", why: "Eductors are built around a 200 psi inlet; starve them and proportioning fails." },
+ { q: "Raising a nozzle 100 ft above the pump costs about:", o: ["10 psi", "25 psi", "43 psi", "100 psi"], a: 2, src: "IFSTA", why: "Elevation pressure is 0.434 psi per foot: 100 ft ≈ 43 psi." },
+ { q: "If you double the length of a hose line at the same flow, friction loss:", o: ["Doubles", "Quadruples", "Halves", "Doesn't change"], a: 0, src: "IFSTA", why: "FL is directly proportional to length (and to Q²)." },
+ { q: "Two equal siamesed lines carrying 500 gpm total, versus one line carrying 500 gpm, have:", o: ["The same friction loss", "Half the friction loss", "One-quarter the friction loss", "Twice the friction loss"], a: 2, src: "IFSTA", why: "Each line carries 250 gpm; FL follows Q², so (½)² = ¼ the loss." },
+ { q: "The primer's job when drafting is to:", o: ["Push water into the pump", "Remove air so atmospheric pressure can push water in", "Pressurize the discharge side", "Cool the impeller"], a: 1, src: "IFSTA", why: "A pump can't suck — the primer evacuates air and the atmosphere does the lifting." },
+ { q: "Residual pressure is:", o: ["Pressure at rest, no water flowing", "Pressure at a hydrant while water is flowing", "Pressure left in the tank", "The same as pitot pressure"], a: 1, src: "NFPA 291 / IFSTA", why: "Static is at rest; residual is what's left in the main while flowing; pitot is the velocity pressure of the stream itself." },
+ { q: "The friction-loss coefficient C for 1¾″ hose in the standard table is:", o: ["2", "8", "15.5", "24"], a: 2, src: "IFSTA / NFA table", why: "1¾″ = 15.5. (1½″ = 24, 2″ = 8, 2½″ = 2, 5″ = 0.08.)" },
+ { q: "As drafting lift increases, the pump's delivered capacity:", o: ["Increases", "Stays at rating", "Decreases", "Only changes with cold water"], a: 2, src: "IFSTA", why: "More of the atmosphere's push is spent on lift, leaving less to move water — capacity falls steeply past 15 ft." },
+ { q: "The typical standpipe system allowance used in FDC calculations is:", o: ["5 psi", "10 psi", "25 psi", "50 psi"], a: 2, src: "IFSTA", why: "25 psi is the common allowance; the building preplan governs the real figure." },
+ { q: "NFPA 1002 covers:", o: ["Hydrant marking", "Fire apparatus driver/operator professional qualifications", "Rural water supply design", "Foam concentrate testing"], a: 1, src: "NFPA 1002", why: "NFPA 1002 is the driver/operator qualification standard the certification exams are built on." },
+ { q: "In a shuttle operation, the three working parts are:", o: ["Fill site, tankers, dump site", "Hydrant, relay, attack pumper", "Primer, governor, eductor", "Static source, LDH, deck gun"], a: 0, src: "NFPA 1002 / 1142", why: "Fill site, the mobile supply apparatus, and the dump site with its portable tank keep the attack pumper fed." },
+ { q: "When a relay's required PDP climbs too high, the fixes are:", o: ["Raise engine RPM only", "Add relay pumpers or go to a larger supply line", "Close the intake gate", "Draft instead, always"], a: 1, src: "IFSTA", why: "Shorter legs (more pumpers) or bigger hose — friction loss falls sharply with diameter." }
+];
+var exam = null;
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function drillMode(m) {
+  $("dtab-practice").classList.toggle("on", m === "practice");
+  $("dtab-exam").classList.toggle("on", m === "exam");
+  $("dr-practice").style.display = m === "practice" ? "" : "none";
+  $("dr-exam").style.display = m === "exam" ? "" : "none";
+  if (m === "exam") renderExamHome();
+}
+function renderExamHome() {
+  var box = $("dr-exam");
+  if (!box) return;
+  if (!isPro()) {
+    box.innerHTML = '<div class="card lockcard"><h3>Exam mode <span class="probadge">PRO</span></h3>' +
+      '<p class="note">Pro adds the certification-style exam: a timed mix of pump-panel math and driver/operator theory questions, scored against a 70% pass mark, with a full review at the end. Practice drills stay free forever.</p>' +
+      '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="openPro(\'drills\')">Unlock Pro — $0.99</button></div>';
+    return;
+  }
+  if (exam) { renderExamQ(); return; }
+  box.innerHTML = '<div class="card"><h3>Driver/operator exam</h3>' +
+    '<p class="note">A timed, mixed exam: about 60% pump-panel math (the same engine as the drills) and 40% theory from the IFSTA driver/operator curriculum and the NFPA 1002 knowledge areas. Two minutes per question. No feedback until the end — like the real thing. Pass mark: 70%.</p>' +
+    '<label class="f">Questions</label>' +
+    '<select id="ex-count"><option value="10">10 questions · 20 minutes</option><option value="20" selected>20 questions · 40 minutes</option><option value="25">25 questions · 50 minutes</option></select>' +
+    '<div style="height:var(--sp-3)"></div>' +
+    '<button class="btn primary block" onclick="startExam()">Start the exam</button></div>';
+}
+function startExam() {
+  if (!isPro()) { openPro("drills"); return; }
+  var n = parseInt($("ex-count").value) || 20;
+  var nMcq = Math.round(n * 0.4), nNum = n - nMcq;
+  var items = [];
+  for (var i = 0; i < nNum; i++) items.push({ kind: "num", d: genDrill() });
+  var pool = shuffle(THEORY.slice());
+  for (var j = 0; j < nMcq && j < pool.length; j++) items.push({ kind: "mcq", q: pool[j] });
+  exam = { items: shuffle(items), idx: 0, picks: [], secsLeft: n * 120, timer: null, pick: null };
+  exam.timer = setInterval(examTick, 1000);
+  syncSub();
+  renderExamQ();
+}
+function examTick() {
+  if (!exam) return;
+  exam.secsLeft--;
+  var t = $("ex-timer");
+  if (t) t.textContent = examTimeText();
+  if (exam.secsLeft <= 0) finishExam(true);
+}
+function examTimeText() {
+  var s = Math.max(0, exam.secsLeft);
+  return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) + " left";
+}
+function renderExamQ() {
+  var box = $("dr-exam");
+  var it = exam.items[exam.idx];
+  var head = '<div class="statgrid"><div class="stat"><div class="n">' + (exam.idx + 1) + " / " + exam.items.length + '</div><div class="l">question</div></div>' +
+    '<div class="stat"><div class="n timerbar" id="ex-timer">' + examTimeText() + '</div><div class="l">exam clock</div></div></div>';
+  if (it.kind === "num") {
+    box.innerHTML = head + '<div class="card"><div class="chip on" style="cursor:default">' + esc(it.d.cat) + "</div>" +
+      '<p style="margin:var(--sp-3) 0">' + it.d.prompt + "</p>" +
+      '<label class="f">Your answer (' + it.d.unit + ')</label>' +
+      '<input type="number" id="ex-input" inputmode="decimal" placeholder="Type the number">' +
+      '<div style="height:var(--sp-3)"></div>' +
+      '<button class="btn primary block" onclick="examNext()">Next</button></div>';
+    var inp = $("ex-input"); if (inp) inp.focus();
+  } else {
+    exam.pick = null;
+    box.innerHTML = head + '<div class="card"><div class="chip on" style="cursor:default">Theory</div>' +
+      '<p style="margin:var(--sp-3) 0"><strong>' + esc(it.q.q) + "</strong></p>" +
+      '<div class="mcqs">' + it.q.o.map(function (o, i) {
+        return '<button class="btn mcq" id="ex-opt-' + i + '" onclick="examPick(' + i + ')">' + "ABCD"[i] + ". " + esc(o) + "</button>";
+      }).join("") + "</div>" +
+      '<div style="height:var(--sp-3)"></div>' +
+      '<button class="btn primary block" onclick="examNext()">Next</button></div>';
+  }
+}
+function examPick(i) {
+  exam.pick = i;
+  exam.items[exam.idx].q.o.forEach(function (_, j) {
+    var b = $("ex-opt-" + j); if (b) b.classList.toggle("on", j === i);
+  });
+}
+function examNext() {
+  var it = exam.items[exam.idx];
+  if (it.kind === "num") {
+    var v = parseFloat($("ex-input").value);
+    exam.picks[exam.idx] = isFinite(v) ? v : null;
+  } else {
+    exam.picks[exam.idx] = exam.pick;
+  }
+  exam.idx++;
+  if (exam.idx >= exam.items.length) { finishExam(false); return; }
+  renderExamQ();
+}
+function finishExam(timedOut) {
+  if (!exam) return;
+  clearInterval(exam.timer);
+  var ex = exam; exam = null;
+  var attempts = store.get("attempts", []);
+  var results = [], correct = 0;
+  ex.items.forEach(function (it, i) {
+    var p = ex.picks[i];
+    if (it.kind === "num") {
+      var ok = p != null && Math.abs(p - it.d.answer) <= it.d.tol;
+      if (ok) correct++;
+      attempts.push({ ts: Date.now(), cat: it.d.cat, ok: ok, answer: Math.round(it.d.answer * 10) / 10, unit: it.d.unit });
+      results.push({ prompt: it.d.prompt, ok: ok, yours: p == null ? "no answer" : fmt(p, 1) + " " + it.d.unit, right: fmt(it.d.answer, 0) + " " + it.d.unit, sol: it.d.solution });
+    } else {
+      var ok2 = p === it.q.a;
+      if (ok2) correct++;
+      attempts.push({ ts: Date.now(), cat: "Theory", ok: ok2, answer: "ABCD"[it.q.a], unit: "" });
+      results.push({ prompt: esc(it.q.q), ok: ok2, yours: p == null ? "no answer" : "ABCD"[p] + ". " + it.q.o[p], right: "ABCD"[it.q.a] + ". " + it.q.o[it.q.a], sol: it.q.why + " (" + it.q.src + ")" });
+    }
+  });
+  if (attempts.length > 300) attempts = attempts.slice(attempts.length - 300);
+  store.set("attempts", attempts);
+  var pct = 100 * correct / ex.items.length;
+  var pass = pct >= 70;
+  var sessions = store.get("exams", []);
+  sessions.push({ ts: Date.now(), n: ex.items.length, correct: correct, pct: pct, pass: pass });
+  if (sessions.length > 20) sessions = sessions.slice(sessions.length - 20);
+  store.set("exams", sessions);
+  renderDrillStats();
+  syncSub();
+  $("dr-exam").innerHTML =
+    '<div class="result" style="border-color:' + (pass ? "var(--success)" : "var(--danger)") + '">' +
+    '<div><span class="big">' + fmt(pct, 0) + '%</span> <span class="unit">' + correct + " of " + ex.items.length + " correct — " + (pass ? "PASS" : "BELOW THE 70% PASS MARK") + "</span></div>" +
+    (timedOut ? '<p class="note">The clock ran out — unanswered questions count as missed, like the real exam.</p>' : "") +
+    '<p class="note">Every question is reviewed below with the worked solution or the source. Your answers are in your drill history and stats.</p></div>' +
+    results.map(function (r, i) {
+      return '<div class="card"><div class="' + (r.ok ? "good" : "bad") + '">' + (i + 1) + ". " + (r.ok ? "Correct" : "Missed") + "</div>" +
+        '<p style="margin:var(--sp-2) 0">' + r.prompt + "</p>" +
+        '<p class="note">You: ' + esc(r.yours) + " · Answer: " + esc(r.right) + '</p>' +
+        '<div class="math">' + esc(r.sol) + "</div></div>";
+    }).join("") +
+    '<button class="btn primary block" onclick="renderExamHome()">New exam</button>' +
+    '<div style="height:var(--sp-2)"></div>' +
+    '<button class="btn block" onclick="drillMode(\'practice\')">Back to practice drills</button>';
+  if (typeof XP !== "undefined") XP.success();
+}
+window.__drillActive = function () { return !!exam; };
+window.__drillBack = function () {
+  if (!exam) return false;
+  if (!confirm("End this exam now? It will not be scored.")) return true;
+  clearInterval(exam.timer);
+  exam = null;
+  renderExamHome();
+  syncSub();
+  return true;
+};
+
+/* ---------- Review prompt (fleet gate, Pocket Rescue v1.3 pattern) ----------
+   Returning users only (2nd session onward), one prompt per 30 days,
+   2 lifetime maximum, never while the Pro view is showing, never on
+   launch — only from success moments (a graded drill, a finished exam). */
+const XP_SEEN = "pumpops_xp_sessions", XP_LAST = "pumpops_xp_last", XP_SHOWN = "pumpops_xp_shown";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  eligible() {
+    if (this.sessions < 2) return false;
+    if (window.__curView === "pro") return false;
+    try {
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+
+/* v1.2 first render — runs last, after every v1.2 function exists. */
+calcShuttle(); calcDraft(); calcIowa(); calcNFA(); renderHydrant(); calcHydrant();
+</script>
+
 </body>
 </html>
