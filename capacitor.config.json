@@ -1,0 +1,6 @@
+{
+  "appId": "com.mergifystudios.pumpopstrainer",
+  "appName": "Pump Ops Trainer",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}

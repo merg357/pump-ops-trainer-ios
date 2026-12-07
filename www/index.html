@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Pump Ops Trainer</title>
+<style>
+/* Mergify Design Standard v1 tokens (kit/web/tokens.css) — inlined per the
+   single-asset WebView pattern. Dark-first. No hard-coded colors below:
+   everything references these variables. */
+:root {
+  --bg:            #0b1017;
+  --surface:       #111927;
+  --surface-1:     #16202f;
+  --surface-2:     #1b2839;
+  --surface-3:     #22334a;
+  --on-surface:    #e6eef7;
+  --on-variant:    #9db0c5;
+  --outline:       #2c3e55;
+  --primary:       #2dd4bf;
+  --primary-ink:   #062a26;
+  --primary-dim:   rgba(45, 212, 191, .14);
+  --accent-grad:   linear-gradient(135deg, #14b8a6, #2dd4bf 55%, #67e8f9);
+  --success:       #34d399;
+  --warning:       #fbbf24;
+  --danger:        #f87171;
+  --danger-dim:    rgba(248, 113, 113, .13);
+  --danger-solid:  #d13438;
+  --danger-solid-ink: #ffffff;
+  --scrim:         rgba(3, 7, 12, .62);
+  --sp-1: 4px;  --sp-2: 8px;  --sp-3: 12px; --sp-4: 16px;
+  --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  --page-pad: var(--sp-4);
+  --tap-min: 44px;
+  --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 16px;
+  --r-xl: 20px; --r-2xl: 28px; --r-full: 999px;
+  --el-1: 0 1px 2px rgba(0,0,0,.35), 0 1px 6px rgba(0,0,0,.22);
+  --el-2: 0 4px 10px rgba(0,0,0,.38), 0 2px 4px rgba(0,0,0,.25);
+  --el-3: 0 10px 28px rgba(0,0,0,.5),  0 4px 8px rgba(0,0,0,.3);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  --fs-display: 28px; --lh-display: 34px;
+  --fs-title:   20px; --lh-title:   26px;
+  --fs-heading: 16px; --lh-heading: 22px;
+  --fs-body:    15px; --lh-body:    21px;
+  --fs-label:   13px; --lh-label:   18px;
+  --fs-caption: 12px; --lh-caption: 16px;
+  --dur-1: 90ms; --dur-2: 160ms; --dur-3: 240ms; --dur-4: 320ms; --dur-5: 480ms;
+  --ease-standard:        cubic-bezier(0.2, 0, 0, 1);
+  --ease-emph-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+  --ease-emph-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --ease-spring:          cubic-bezier(0.34, 1.35, 0.44, 1);
+  --nav-h: 64px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--on-surface);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+#app { display: flex; flex-direction: column; height: 100%; }
+
+/* ---- Header ---- */
+header {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--page-pad);
+  background: var(--surface);
+  border-bottom: 1px solid var(--outline);
+  flex: 0 0 auto;
+}
+header .mark { width: 34px; height: 34px; flex: 0 0 auto; }
+header h1 { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 700; letter-spacing: .2px; }
+header .sub { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--on-variant); }
+
+/* ---- Views ---- */
+main { flex: 1 1 auto; position: relative; overflow: hidden; }
+.view {
+  position: absolute; inset: 0;
+  overflow-y: auto;
+  padding: var(--sp-4) var(--page-pad) var(--sp-8);
+  opacity: 0; transform: translateX(12px);
+  pointer-events: none;
+  transition: opacity var(--dur-3) var(--ease-standard), transform var(--dur-3) var(--ease-emph-decelerate);
+}
+.view.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+.view h2 { font-size: var(--fs-heading); line-height: var(--lh-heading); margin: var(--sp-5) 0 var(--sp-2); }
+.view h2:first-child { margin-top: 0; }
+.view p.lede { color: var(--on-variant); font-size: var(--fs-label); line-height: var(--lh-label); margin-bottom: var(--sp-3); }
+
+/* ---- Cards / forms ---- */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-3);
+  box-shadow: var(--el-1);
+}
+.card h3 { font-size: var(--fs-heading); line-height: var(--lh-heading); margin-bottom: var(--sp-2); overflow: hidden; }
+label.f {
+  display: block;
+  font-size: var(--fs-label); line-height: var(--lh-label);
+  color: var(--on-variant);
+  margin: var(--sp-3) 0 var(--sp-1);
+}
+label.f:first-child { margin-top: 0; }
+input[type="number"], input[type="text"], select {
+  width: 100%;
+  min-height: var(--tap-min);
+  background: var(--surface-2);
+  color: var(--on-surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--r-md);
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-body);
+  font-family: var(--font);
+}
+input:focus, select:focus { outline: 2px solid var(--primary); outline-offset: 0; border-color: var(--primary); }
+.row { display: flex; gap: var(--sp-2); }
+.row > * { flex: 1 1 0; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.chip {
+  min-height: 36px; padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-full);
+  border: 1px solid var(--outline);
+  background: var(--surface-2); color: var(--on-surface);
+  font-size: var(--fs-label);
+  cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-standard), background var(--dur-2) var(--ease-standard);
+}
+.chip:active { transform: scale(.96); }
+.chip.on { background: var(--primary-dim); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+button.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: var(--sp-2) var(--sp-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--outline);
+  background: var(--surface-2); color: var(--on-surface);
+  font-size: var(--fs-body); font-weight: 600; font-family: var(--font);
+  cursor: pointer;
+  transition: transform var(--dur-1) var(--ease-standard), opacity var(--dur-2) var(--ease-standard);
+}
+button.btn:active { transform: scale(.97); }
+button.btn.primary { background: var(--accent-grad); color: var(--primary-ink); border: none; }
+button.btn.block { width: 100%; }
+button.btn.danger { background: var(--danger-dim); color: var(--danger); border-color: var(--danger); }
+button.btn.small { min-height: 36px; font-size: var(--fs-label); padding: var(--sp-1) var(--sp-3); }
+button.btn:disabled { opacity: .45; }
+
+/* ---- Results ---- */
+.result {
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  border-radius: var(--r-lg);
+  padding: var(--sp-4);
+  margin-top: var(--sp-3);
+}
+.result .big {
+  font-size: var(--fs-display); line-height: var(--lh-display);
+  font-weight: 800; color: var(--primary);
+}
+.result .unit { font-size: var(--fs-heading); color: var(--on-variant); font-weight: 600; }
+.math {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: var(--fs-label); line-height: 1.55;
+  color: var(--on-surface);
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+  padding: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-2);
+  overflow-x: visible; white-space: normal; overflow-wrap: break-word;
+}
+.math .dim { color: var(--on-variant); }
+table.breakdown { width: 100%; border-collapse: collapse; margin-top: var(--sp-2); }
+table.breakdown td { padding: var(--sp-1) 0; font-size: var(--fs-label); line-height: var(--lh-label); }
+table.breakdown td:last-child { text-align: right; font-weight: 700; }
+table.breakdown tr.total td { border-top: 1px solid var(--outline); font-size: var(--fs-body); padding-top: var(--sp-2); }
+table.ref { width: 100%; border-collapse: collapse; }
+table.ref th, table.ref td { text-align: left; padding: var(--sp-2) var(--sp-2); font-size: var(--fs-label); border-bottom: 1px solid var(--outline); }
+table.ref td:last-child, table.ref th:last-child { text-align: right; }
+.note { font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--on-variant); margin-top: var(--sp-2); }
+.warn {
+  border: 1px solid var(--warning); color: var(--warning);
+  border-radius: var(--r-md); padding: var(--sp-3);
+  font-size: var(--fs-label); line-height: var(--lh-label);
+  margin-top: var(--sp-3);
+}
+.good { color: var(--success); font-weight: 700; }
+.bad { color: var(--danger); font-weight: 700; }
+
+/* ---- Tabs inside a view ---- */
+.segtabs { display: flex; background: var(--surface-2); border-radius: var(--r-md); padding: var(--sp-1); margin-bottom: var(--sp-4); }
+.segtabs button {
+  flex: 1; min-height: 40px; border: none; background: transparent; color: var(--on-variant);
+  font-size: var(--fs-label); font-weight: 600; font-family: var(--font);
+  border-radius: var(--r-sm); cursor: pointer;
+  transition: background var(--dur-2) var(--ease-standard), color var(--dur-2) var(--ease-standard);
+}
+.segtabs button.on { background: var(--surface-3); color: var(--on-surface); }
+.segpage { display: none; }
+.segpage.on { display: block; }
+
+/* ---- Lists (rigs, history) ---- */
+.item {
+  display: flex; align-items: center; gap: var(--sp-3);
+  background: var(--surface-1); border: 1px solid var(--outline);
+  border-radius: var(--r-md); padding: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+.item .grow { flex: 1 1 auto; min-width: 0; }
+.item .t { font-weight: 700; font-size: var(--fs-body); }
+.item .d { font-size: var(--fs-caption); color: var(--on-variant); line-height: var(--lh-caption); }
+.empty {
+  border: 1px dashed var(--outline); border-radius: var(--r-md);
+  padding: var(--sp-4); color: var(--on-variant);
+  font-size: var(--fs-label); text-align: center;
+}
+.statgrid { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.stat {
+  flex: 1; background: var(--surface-1); border: 1px solid var(--outline);
+  border-radius: var(--r-md); padding: var(--sp-3); text-align: center;
+}
+.stat .n { font-size: var(--fs-title); font-weight: 800; color: var(--primary); }
+.stat .l { font-size: var(--fs-caption); color: var(--on-variant); }
+
+/* ---- Bottom nav ---- */
+nav {
+  flex: 0 0 auto; height: var(--nav-h);
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--outline);
+}
+nav button {
+  flex: 1; background: transparent; border: none; cursor: pointer;
+  color: var(--on-variant); font-family: var(--font);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 11px; font-weight: 600;
+  transition: color var(--dur-2) var(--ease-standard);
+}
+nav button svg { width: 24px; height: 24px; }
+nav button.on { color: var(--primary); }
+nav button:active { transform: scale(.96); transition: transform var(--dur-1) var(--ease-standard); }
+
+/* ---- Sheet (More-style modal) ---- */
+.sheet-wrap {
+  position: fixed; inset: 0; background: var(--scrim);
+  display: none; align-items: flex-end; justify-content: center; z-index: 50;
+}
+.sheet-wrap.open { display: flex; }
+.sheet {
+  background: var(--surface); width: 100%; max-height: 88%;
+  overflow-y: auto;
+  border-radius: var(--r-2xl) var(--r-2xl) 0 0;
+  padding: var(--sp-5) var(--page-pad) var(--sp-8);
+  animation: sheetup var(--dur-4) var(--ease-emph-decelerate);
+}
+@keyframes sheetup { from { transform: translateY(24px); opacity: .4; } to { transform: translateY(0); opacity: 1; } }
+.sheet h3 { font-size: var(--fs-title); line-height: var(--lh-title); margin-bottom: var(--sp-3); }
+
+.disclaimer {
+  border-top: 1px solid var(--outline);
+  margin-top: var(--sp-5); padding-top: var(--sp-3);
+  font-size: var(--fs-caption); line-height: var(--lh-caption); color: var(--on-variant);
+}
+.switch { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; }
+.switch .lbl { font-size: var(--fs-body); }
+.switch .hint { font-size: var(--fs-caption); color: var(--on-variant); }
+
+@media (prefers-reduced-motion: reduce) {
+  .view { transition: none; }
+  .sheet { animation: none; }
+  .chip, button.btn, nav button { transition: none; }
+}
+html[data-motion="reduced"] .view { transition: none; }
+html[data-motion="reduced"] .sheet { animation: none; }
+html[data-motion="reduced"] .chip, html[data-motion="reduced"] button.btn, html[data-motion="reduced"] nav button { transition: none; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+      <circle cx="24" cy="26" r="17" fill="none" stroke="#2dd4bf" stroke-width="3"/>
+      <path d="M24 26 L33 17" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="24" cy="26" r="3" fill="#e6eef7"/>
+      <path d="M11 26 h4 M24 13 v4 M37 26 h-4" stroke="#9db0c5" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M24 2 c2.5 3.5 5 6 5 9.2 A5 5 0 1 1 19 11.2 C19 8 21.5 5.5 24 2 Z" fill="#f87171"/>
+    </svg>
+    <div>
+      <h1>Pump Ops Trainer</h1>
+      <div class="sub">Fire hydraulics calculator &amp; driver/operator drills</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= CALC ================= -->
+    <section class="view active" id="view-calc">
+      <div class="segtabs" role="tablist">
+        <button id="tab-pdp" class="on" onclick="seg('calc','pdp')">Pump Pressure</button>
+        <button id="tab-standpipe" onclick="seg('calc','standpipe')">Standpipe</button>
+        <button id="tab-relay" onclick="seg('calc','relay')">Relay</button>
+      </div>
+
+      <!-- PDP -->
+      <div class="segpage on" id="seg-pdp">
+        <p class="lede">Build the hose lay, set the nozzle, and get pump discharge pressure with every step of the math shown.</p>
+        <div id="pdp-lines"></div>
+        <button class="btn block" onclick="addLine()">+ Add hose line</button>
+
+        <div class="card" style="margin-top:var(--sp-4)">
+          <h3>Nozzle &amp; elevation</h3>
+          <label class="f">Nozzle pressure (psi)</label>
+          <input type="number" id="pdp-np" inputmode="decimal" value="100" oninput="calcPDP()">
+          <div class="chips" id="np-chips">
+            <button class="chip" onclick="setNP(50)">50 · smooth-bore handline</button>
+            <button class="chip" onclick="setNP(75)">75 · low-pressure fog</button>
+            <button class="chip" onclick="setNP(80)">80 · smooth-bore master</button>
+            <button class="chip on" onclick="setNP(100)">100 · fog handline</button>
+          </div>
+          <label class="f">Elevation change to the nozzle (feet — negative if pumping downhill)</label>
+          <input type="number" id="pdp-elev" inputmode="decimal" value="0" oninput="calcPDP()">
+          <p class="note">Elevation pressure = 0.434 psi per foot of height. One story ≈ 10 ft ≈ 4.3 psi (field rule of thumb: 5 psi per story).</p>
+        </div>
+
+        <div class="card">
+          <h3>Appliances</h3>
+          <label class="f">Flow through the appliances (gpm) — auto-filled from your largest line</label>
+          <input type="number" id="pdp-appflow" inputmode="decimal" value="0" oninput="calcPDP()">
+          <div class="row">
+            <div>
+              <label class="f">Wyes / siameses / gates</label>
+              <input type="number" id="pdp-appcount" inputmode="numeric" value="0" oninput="calcPDP()">
+            </div>
+            <div>
+              <label class="f">Master stream devices</label>
+              <input type="number" id="pdp-mastercount" inputmode="numeric" value="0" oninput="calcPDP()">
+            </div>
+          </div>
+          <p class="note">IFSTA allowance: appliance loss is insignificant under 350 gpm (count 0 psi). At 350 gpm or more, allow 10 psi per appliance. Master stream appliances: 25 psi each, regardless of flow. Your department's tested values always win — override below.</p>
+          <label class="f">Appliance loss override (psi, optional)</label>
+          <input type="number" id="pdp-appoverride" inputmode="decimal" placeholder="Leave blank to use the IFSTA allowance" oninput="calcPDP()">
+        </div>
+
+        <div class="result" id="pdp-result"></div>
+      </div>
+
+      <!-- STANDPIPE -->
+      <div class="segpage" id="seg-standpipe">
+        <p class="lede">Pressure the FDC must deliver so the standpipe outlet gets working pressure: nozzle pressure + attack-line friction loss + elevation + the standpipe system itself.</p>
+        <div class="card">
+          <h3>Attack line from the outlet</h3>
+          <label class="f">Hose diameter</label>
+          <select id="sp-dia" onchange="calcSP()"></select>
+          <div class="row">
+            <div>
+              <label class="f">Length (ft)</label>
+              <input type="number" id="sp-len" inputmode="decimal" value="150" oninput="calcSP()">
+            </div>
+            <div>
+              <label class="f">Flow (gpm)</label>
+              <input type="number" id="sp-flow" inputmode="decimal" value="150" oninput="calcSP()">
+            </div>
+          </div>
+          <label class="f">Nozzle pressure (psi)</label>
+          <input type="number" id="sp-np" inputmode="decimal" value="100" oninput="calcSP()">
+          <label class="f">Floor the outlet is on (above the FDC)</label>
+          <input type="number" id="sp-floors" inputmode="numeric" value="6" oninput="calcSP()">
+          <label class="f">Standpipe system loss (psi)</label>
+          <input type="number" id="sp-sys" inputmode="decimal" value="25" oninput="calcSP()">
+          <p class="note">25 psi is the common IFSTA-based allowance for a standpipe system. Buildings vary — the preplan value and your SOP govern. Height is figured at 10 ft per floor × 0.434 psi/ft.</p>
+        </div>
+        <div class="result" id="sp-result"></div>
+      </div>
+
+      <!-- RELAY -->
+      <div class="segpage" id="seg-relay">
+        <p class="lede">What the source pumper must discharge so the next pumper in the relay keeps a safe intake pressure.</p>
+        <div class="card">
+          <h3>Supply line</h3>
+          <label class="f">Hose diameter</label>
+          <select id="rl-dia" onchange="calcRelay()"></select>
+          <div class="row">
+            <div>
+              <label class="f">Length (ft)</label>
+              <input type="number" id="rl-len" inputmode="decimal" value="1000" oninput="calcRelay()">
+            </div>
+            <div>
+              <label class="f">Flow (gpm)</label>
+              <input type="number" id="rl-flow" inputmode="decimal" value="750" oninput="calcRelay()">
+            </div>
+          </div>
+          <label class="f">Wanted intake pressure at the next pumper (psi)</label>
+          <input type="number" id="rl-intake" inputmode="decimal" value="20" oninput="calcRelay()">
+          <label class="f">Elevation rise to the next pumper (feet — negative if downhill)</label>
+          <input type="number" id="rl-elev" inputmode="decimal" value="0" oninput="calcRelay()">
+          <p class="note">IFSTA: never let the receiving pumper's intake drop below 20 psi residual; 20–30 psi is the desirable working range.</p>
+        </div>
+        <div class="result" id="rl-result"></div>
+      </div>
+    </section>
+
+    <!-- ================= NOZZLES ================= -->
+    <section class="view" id="view-nozzles">
+      <h2>Smooth-bore nozzle</h2>
+      <p class="lede">Flow and nozzle reaction from tip size and nozzle pressure.</p>
+      <div class="card">
+        <label class="f">Tip size</label>
+        <select id="nz-tip" onchange="calcNozzle()"></select>
+        <label class="f">Nozzle pressure (psi)</label>
+        <input type="number" id="nz-np" inputmode="decimal" value="50" oninput="calcNozzle()">
+        <div class="chips">
+          <button class="chip on" onclick="setNZNP(50)">50 · handline</button>
+          <button class="chip" onclick="setNZNP(80)">80 · master stream</button>
+        </div>
+      </div>
+      <div class="result" id="nz-result"></div>
+
+      <h2>Fog / combination nozzle</h2>
+      <p class="lede">A fog nozzle flows its rated gpm only at its rated pressure. Off that pressure, flow follows the square-root law.</p>
+      <div class="card">
+        <div class="row">
+          <div>
+            <label class="f">Rated flow (gpm)</label>
+            <input type="number" id="fg-rated" inputmode="decimal" value="150" oninput="calcFog()">
+          </div>
+          <div>
+            <label class="f">Rated at (psi)</label>
+            <input type="number" id="fg-ratednp" inputmode="decimal" value="100" oninput="calcFog()">
+          </div>
+        </div>
+        <label class="f">Actual nozzle pressure (psi)</label>
+        <input type="number" id="fg-np" inputmode="decimal" value="75" oninput="calcFog()">
+      </div>
+      <div class="result" id="fg-result"></div>
+
+      <div class="card">
+        <h3>Standard nozzle pressures</h3>
+        <table class="ref">
+          <tr><td>Smooth-bore handline</td><td>50 psi</td></tr>
+          <tr><td>Low-pressure fog handline</td><td>75 psi</td></tr>
+          <tr><td>Smooth-bore master stream</td><td>80 psi</td></tr>
+          <tr><td>Fog / combination handline</td><td>100 psi</td></tr>
+        </table>
+        <p class="note">Standard fire-service nozzle pressures (IFSTA / Fire Engineering). Your nozzle manufacturer's rating plate governs the actual appliance.</p>
+      </div>
+    </section>
+
+    <!-- ================= DRILLS ================= -->
+    <section class="view" id="view-drills">
+      <h2>Driver/operator drills</h2>
+      <p class="lede">Random pump-panel math, graded like the certification exam — full worked solution after every answer. Passing window: ±5 psi on pressures, ±5% on flows.</p>
+      <div class="statgrid">
+        <div class="stat"><div class="n" id="dr-answered">0</div><div class="l">answered</div></div>
+        <div class="stat"><div class="n" id="dr-acc">—</div><div class="l">accuracy</div></div>
+        <div class="stat"><div class="n" id="dr-streak">0</div><div class="l">best streak</div></div>
+      </div>
+      <div class="card" id="dr-card"></div>
+      <h2>By category</h2>
+      <div id="dr-cats"></div>
+      <h2>Recent drills</h2>
+      <div id="dr-history"></div>
+      <button class="btn danger block" onclick="clearHistory()">Clear drill history</button>
+    </section>
+
+    <!-- ================= RIGS ================= -->
+    <section class="view" id="view-rigs">
+      <h2>My apparatus</h2>
+      <p class="lede">Save your rigs and their preconnects once — then load any line into the calculator with one tap, at your own tested numbers.</p>
+      <div id="rig-list"></div>
+      <button class="btn primary block" onclick="openRigEditor()">+ Add apparatus</button>
+      <p class="note">Tip: departments flow-test their own hose. If your tested friction-loss coefficient differs from the textbook value, enter it as a custom coefficient on any preconnect.</p>
+    </section>
+
+    <!-- ================= MORE ================= -->
+    <section class="view" id="view-more">
+      <h2>Formula reference</h2>
+      <div class="card">
+        <h3>The working formulas</h3>
+        <div class="math">FL = C × Q² × L <span class="dim">— friction loss (psi); Q = flow ÷ 100 (gpm), L = length ÷ 100 (ft)</span></div>
+        <div class="math">PDP = NP + FL + AL ± EL <span class="dim">— pump discharge pressure</span></div>
+        <div class="math">EL = 0.434 × height (ft) <span class="dim">— elevation pressure</span></div>
+        <div class="math">GPM = 29.7 × d² × √NP <span class="dim">— smooth-bore flow; d = tip (in)</span></div>
+        <div class="math">NR = 1.57 × d² × NP <span class="dim">— smooth-bore nozzle reaction (lb)</span></div>
+        <div class="math">Fog flow = rated GPM × √(actual NP ÷ rated NP)</div>
+        <div class="math">Relay PDP = FL + intake pressure + EL <span class="dim">— keep intake ≥ 20 psi (IFSTA)</span></div>
+      </div>
+      <div class="card">
+        <h3>Friction-loss coefficients (C)</h3>
+        <table class="ref" id="c-table"></table>
+        <p class="note">Standard IFSTA / National Fire Academy coefficients for the formula FL = C × Q² × L, 3-inch hose figured with 2½-inch couplings. Tested hose varies — many departments publish their own tested values, and those govern.</p>
+      </div>
+      <div class="card">
+        <h3>Appliance allowances (IFSTA)</h3>
+        <table class="ref">
+          <tr><td>Any appliance, flow under 350 gpm</td><td>0 psi</td></tr>
+          <tr><td>Wye / siamese / gate, flow 350 gpm +</td><td>10 psi each</td></tr>
+          <tr><td>Master stream appliance, any flow</td><td>25 psi each</td></tr>
+          <tr><td>Standpipe system (typical allowance)</td><td>25 psi</td></tr>
+        </table>
+      </div>
+
+      <h2>Settings</h2>
+      <div class="card">
+        <div class="switch">
+          <div>
+            <div class="lbl">Reduce motion</div>
+            <div class="hint">Calms screen transitions. The system setting is always honored.</div>
+          </div>
+          <button class="btn small" id="motion-btn" onclick="toggleMotion()">Off</button>
+        </div>
+        <div class="switch">
+          <div>
+            <div class="lbl">Reset all app data</div>
+            <div class="hint">Deletes saved rigs, preconnects and drill history from this device.</div>
+          </div>
+          <button class="btn small danger" onclick="resetAll()">Reset</button>
+        </div>
+      </div>
+
+      <h2>About</h2>
+      <div class="card">
+        <p><strong>Pump Ops Trainer</strong> — a hydraulics calculator and drill trainer for fire apparatus driver/operators, built on the standard published formulas (IFSTA Pumping Apparatus Driver/Operator Handbook tradition; NFPA 1002 driver/operator curriculum).</p>
+        <p style="margin-top:var(--sp-2)">Sources consulted for every constant in this app: IFSTA / National Fire Academy friction-loss coefficient tables and appliance allowances; Fire Engineering, “Every Pump Operator's Basic Equation” (Spurgeon); TFT, “Hydraulic Calculations Every Firefighter Needs to Know.”</p>
+      </div>
+      <div class="disclaimer">
+        TRAINING AID ONLY. Pump Ops Trainer teaches and drills pump-operator math. It is not a substitute for your department's SOPs, your apparatus pump charts and placards, manufacturer ratings, or the judgment of a qualified driver/operator on the fireground. Always verify pressures against your own flow-tested hose and equipment. Do not use this app to direct live emergency operations.
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button id="nav-calc" class="on" onclick="go('calc')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="2.5" width="16" height="19" rx="2"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 14.5h.01M12 14.5h.01M16 14.5h.01M8 18h.01M12 18h.01M16 18h.01"/></svg>
+      Calc
+    </button>
+    <button id="nav-nozzles" onclick="go('nozzles')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 C7 14 9 11 12 8 L15 5 L19 9 L16 12 C13 15 10 17 4 20 Z"/><path d="M15 5 L17.5 2.5"/></svg>
+      Nozzles
+    </button>
+    <button id="nav-drills" onclick="go('drills')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>
+      Drills
+    </button>
+    <button id="nav-rigs" onclick="go('rigs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16 V9 L6 5 H15 L19 9 H22 V16"/><path d="M2 16 h20"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/><path d="M9 5 V9 H15"/></svg>
+      Rigs
+    </button>
+    <button id="nav-more" onclick="go('more')">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+      More
+    </button>
+  </nav>
+</div>
+
+<!-- Editor sheet -->
+<div class="sheet-wrap" id="sheet-wrap">
+  <div class="sheet" id="sheet"></div>
+</div>
+<script>
+"use strict";
+/* ================= HYDRAULICS ENGINE =================
+   Every constant below is a published standard, verified 2026-11-16:
+   - FL = C x Q^2 x L and the C table: IFSTA / National Fire Academy
+     standard coefficient table (1"=150, 1.5"=24, 1.75"=15.5, 2"=8,
+     2.5"=2, 3" w/ 2.5" couplings=0.8, 3.5"=0.34, 4"=0.2, 5"=0.08).
+   - PDP = NP + FL + AL +/- EL: Fire Engineering, "Every Pump Operator's
+     Basic Equation" (Spurgeon); IFSTA Pumping Apparatus D/O Handbook.
+   - Elevation: 0.434 psi per foot of water column.
+   - Smooth bore: GPM = 29.7 x d^2 x sqrt(NP); NR = 1.57 x d^2 x NP
+     (TFT, "Hydraulic Calculations Every Firefighter Needs to Know").
+   - Appliance allowance (IFSTA): <350 gpm = 0 psi; >=350 gpm = 10 psi
+     per appliance; master stream appliances = 25 psi each, any flow.
+   - Relay: receiving pumper intake never below 20 psi residual (IFSTA).
+   ===================================================== */
+/* === ENGINE START === */
+var HOSE_C = [
+  { d: "1",    label: "1″ booster",            c: 150  },
+  { d: "1.5",  label: "1½″",                   c: 24   },
+  { d: "1.75", label: "1¾″ attack",            c: 15.5 },
+  { d: "2",    label: "2″",                    c: 8    },
+  { d: "2.5",  label: "2½″",                   c: 2    },
+  { d: "3",    label: "3″ (2½″ couplings)",    c: 0.8  },
+  { d: "3.5",  label: "3½″",                   c: 0.34 },
+  { d: "4",    label: "4″ LDH",                c: 0.2  },
+  { d: "5",    label: "5″ LDH",                c: 0.08 }
+];
+function hoseC(d) {
+  for (var i = 0; i < HOSE_C.length; i++) if (HOSE_C[i].d === String(d)) return HOSE_C[i].c;
+  return null;
+}
+/* Friction loss (psi). pair=true: flow is the TOTAL across two equal
+   siamesed/wyed lines, so each line carries flow/2 (IFSTA method). */
+function fricLoss(c, flowGpm, lengthFt, pair) {
+  var q = (pair ? flowGpm / 2 : flowGpm) / 100;
+  return c * q * q * (lengthFt / 100);
+}
+function elevPressure(heightFt) { return 0.434 * heightFt; }
+function smoothGPM(tipIn, np) { return 29.7 * tipIn * tipIn * Math.sqrt(np); }
+function smoothNR(tipIn, np) { return 1.57 * tipIn * tipIn * np; }
+function fogFlow(ratedGpm, ratedNp, actualNp) { return ratedGpm * Math.sqrt(actualNp / ratedNp); }
+/* IFSTA appliance allowance. Returns psi. */
+function applianceAllowance(flowGpm, applianceCount, masterCount) {
+  var a = 0;
+  if (flowGpm >= 350) a += 10 * applianceCount;
+  a += 25 * masterCount;
+  return a;
+}
+/* Full PDP: np + sum(line FL) + appliance psi +/- elevation psi. */
+function pumpPressure(np, flTotal, appliancePsi, elevFt) {
+  return np + flTotal + appliancePsi + elevPressure(elevFt);
+}
+/* === ENGINE END === */
+
+/* ================= helpers ================= */
+function $(id) { return document.getElementById(id); }
+function num(id, dflt) { var v = parseFloat($(id).value); return isFinite(v) ? v : (dflt || 0); }
+function fmt(x, dec) {
+  var d = (dec === undefined ? 1 : dec);
+  return (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d);
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (m) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+  });
+}
+var store = {
+  get: function (k, dflt) {
+    try { var v = localStorage.getItem("pumpops." + k); return v == null ? dflt : JSON.parse(v); }
+    catch (e) { return dflt; }
+  },
+  set: function (k, v) { try { localStorage.setItem("pumpops." + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ================= navigation ================= */
+function go(view) {
+  var views = ["calc", "nozzles", "drills", "rigs", "more"];
+  views.forEach(function (v) {
+    $("view-" + v).classList.toggle("active", v === view);
+    $("nav-" + v).classList.toggle("on", v === view);
+  });
+  $("view-" + view).scrollTop = 0;
+  if (view === "drills") renderDrillStats();
+  if (view === "rigs") renderRigs();
+}
+function seg(group, page) {
+  ["pdp", "standpipe", "relay"].forEach(function (p) {
+    $("seg-" + p).classList.toggle("on", p === page);
+    $("tab-" + p).classList.toggle("on", p === page);
+  });
+  if (page === "pdp") calcPDP();
+  if (page === "standpipe") calcSP();
+  if (page === "relay") calcRelay();
+}
+
+/* ================= PDP calculator ================= */
+var lineSeq = 0;
+function hoseOptions(sel) {
+  var h = "";
+  HOSE_C.forEach(function (r) {
+    h += '<option value="' + r.d + '"' + (String(sel) === r.d ? " selected" : "") + ">" + r.label + " — C " + r.c + "</option>";
+  });
+  h += '<option value="custom"' + (sel === "custom" ? " selected" : "") + ">Custom coefficient…</option>";
+  return h;
+}
+function addLine(data) {
+  data = data || {};
+  lineSeq++;
+  var id = "ln" + lineSeq;
+  var div = document.createElement("div");
+  div.className = "card line-card";
+  div.id = id;
+  div.innerHTML =
+    '<h3>Hose line <span style="float:right"><button class="btn small danger" onclick="removeLine(\'' + id + '\')">Remove</button></span></h3>' +
+    '<label class="f">Hose diameter</label>' +
+    '<select data-k="dia" onchange="calcPDP()">' + hoseOptions(data.dia || "1.75") + "</select>" +
+    '<label class="f" data-k="customwrap" style="display:none">Custom coefficient C (your tested value)' +
+    '<input type="number" data-k="customc" inputmode="decimal" value="' + (data.customC || 10) + '" oninput="calcPDP()"></label>' +
+    '<div class="row">' +
+      '<div><label class="f">Length (ft)</label><input type="number" data-k="len" inputmode="decimal" value="' + (data.len != null ? data.len : 200) + '" oninput="calcPDP()"></div>' +
+      '<div><label class="f">Flow (gpm)</label><input type="number" data-k="flow" inputmode="decimal" value="' + (data.flow != null ? data.flow : 150) + '" oninput="calcPDP()"></div>' +
+    "</div>" +
+    '<div class="switch"><div><div class="lbl" style="font-size:var(--fs-label)">Two equal lines (siamesed / wyed pair)</div>' +
+    '<div class="hint">Flow above is the total — each line carries half.</div></div>' +
+    '<input type="checkbox" data-k="pair"' + (data.pair ? " checked" : "") + ' onchange="calcPDP()" style="width:26px;height:26px"></div>' +
+    '<div class="math" data-k="out"></div>';
+  $("pdp-lines").appendChild(div);
+  calcPDP();
+  return div;
+}
+function removeLine(id) {
+  var el = $(id);
+  if (el) el.parentNode.removeChild(el);
+  calcPDP();
+}
+function lineData(card) {
+  function q(k) { return card.querySelector('[data-k="' + k + '"]'); }
+  var dia = q("dia").value;
+  var c = dia === "custom" ? (parseFloat(q("customc").value) || 0) : hoseC(dia);
+  q("customwrap").style.display = dia === "custom" ? "block" : "none";
+  return {
+    dia: dia, c: c,
+    len: parseFloat(q("len").value) || 0,
+    flow: parseFloat(q("flow").value) || 0,
+    pair: q("pair").checked
+  };
+}
+function setNP(v) {
+  $("pdp-np").value = v;
+  var chips = $("np-chips").children;
+  for (var i = 0; i < chips.length; i++) chips[i].classList.toggle("on", chips[i].textContent.indexOf(String(v)) === 0);
+  calcPDP();
+}
+function calcPDP() {
+  var cards = document.querySelectorAll("#pdp-lines .line-card");
+  var flTotal = 0, maxFlow = 0, lines = [];
+  cards.forEach(function (card) {
+    var d = lineData(card);
+    var fl = fricLoss(d.c, d.flow, d.len, d.pair);
+    flTotal += fl;
+    if (d.flow > maxFlow) maxFlow = d.flow;
+    var q = (d.pair ? d.flow / 2 : d.flow) / 100;
+    card.querySelector('[data-k="out"]').innerHTML =
+      "FL = C × Q² × L = " + d.c + " × " + fmt(q, 2) + "² × " + fmt(d.len / 100, 2) + " = <strong>" + fmt(fl) + " psi</strong>" +
+      (d.pair ? ' <span class="dim">(per line, half flow)</span>' : "");
+    lines.push(d);
+  });
+  var appFlowEl = $("pdp-appflow");
+  if (document.activeElement !== appFlowEl) appFlowEl.value = maxFlow;
+  var appFlow = parseFloat(appFlowEl.value) || 0;
+  var appCount = Math.max(0, parseInt($("pdp-appcount").value) || 0);
+  var masterCount = Math.max(0, parseInt($("pdp-mastercount").value) || 0);
+  var override = $("pdp-appoverride").value.trim();
+  var al, alNote;
+  if (override !== "" && isFinite(parseFloat(override))) {
+    al = parseFloat(override); alNote = "your override";
+  } else {
+    al = applianceAllowance(appFlow, appCount, masterCount);
+    alNote = appFlow >= 350 ? "IFSTA: 10 psi per appliance at 350+ gpm, 25 psi per master stream" : "IFSTA: 0 psi under 350 gpm, 25 psi per master stream";
+  }
+  var np = num("pdp-np", 0);
+  var elevFt = num("pdp-elev", 0);
+  var el = elevPressure(elevFt);
+  var pdp = pumpPressure(np, flTotal, al, elevFt);
+  var npChips = $("np-chips").children;
+  for (var ci = 0; ci < npChips.length; ci++) npChips[ci].classList.toggle("on", npChips[ci].textContent.indexOf(String($("pdp-np").value)) === 0);
+  $("pdp-result").innerHTML =
+    '<div><span class="big">' + fmt(pdp, 0) + '</span> <span class="unit">psi pump discharge pressure</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Nozzle pressure</td><td>" + fmt(np) + "</td></tr>" +
+    "<tr><td>Friction loss (all lines)</td><td>" + fmt(flTotal) + "</td></tr>" +
+    "<tr><td>Appliance loss <span style='color:var(--on-variant)'>(" + alNote + ")</span></td><td>" + fmt(al) + "</td></tr>" +
+    "<tr><td>Elevation (" + fmt(elevFt, 0) + " ft × 0.434)</td><td>" + (el >= 0 ? "+" : "") + fmt(el) + "</td></tr>" +
+    '<tr class="total"><td>Pump discharge pressure</td><td>' + fmt(pdp) + " psi</td></tr></table>" +
+    '<div class="math">PDP = NP + FL + AL ± EL = ' + fmt(np) + " + " + fmt(flTotal) + " + " + fmt(al) + (el >= 0 ? " + " : " − ") + fmt(Math.abs(el)) + " = " + fmt(pdp) + " psi</div>" +
+    '<p class="note">Round to your pump panel and verify against your apparatus pump chart. Friction loss uses textbook coefficients — flow-tested hose on your rig governs.</p>';
+}
+
+/* ================= Standpipe ================= */
+function calcSP() {
+  var dia = $("sp-dia").value;
+  var c = hoseC(dia);
+  var len = num("sp-len", 0), flow = num("sp-flow", 0), np = num("sp-np", 0);
+  var floors = num("sp-floors", 0), sys = num("sp-sys", 0);
+  var fl = fricLoss(c, flow, len, false);
+  var heightFt = floors * 10;
+  var el = elevPressure(heightFt);
+  var total = np + fl + el + sys;
+  $("sp-result").innerHTML =
+    '<div><span class="big">' + fmt(total, 0) + '</span> <span class="unit">psi at the FDC</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Nozzle pressure</td><td>" + fmt(np) + "</td></tr>" +
+    "<tr><td>Attack-line friction loss</td><td>" + fmt(fl) + "</td></tr>" +
+    "<tr><td>Elevation (" + fmt(floors, 0) + " floors × 10 ft × 0.434)</td><td>" + fmt(el) + "</td></tr>" +
+    "<tr><td>Standpipe system loss</td><td>" + fmt(sys) + "</td></tr>" +
+    '<tr class="total"><td>FDC pressure</td><td>' + fmt(total) + " psi</td></tr></table>" +
+    '<div class="math">FL = ' + c + " × " + fmt(flow / 100, 2) + "² × " + fmt(len / 100, 2) + " = " + fmt(fl) + " psi · FDC = NP + FL + EL + system</div>" +
+    '<p class="note">Many SOPs cap FDC pressure (commonly 150–200 psi) — if this number passes your cap, the building system or the attack package needs rethinking, per your preplan.</p>';
+}
+
+/* ================= Relay ================= */
+function calcRelay() {
+  var dia = $("rl-dia").value;
+  var c = hoseC(dia);
+  var len = num("rl-len", 0), flow = num("rl-flow", 0);
+  var intake = num("rl-intake", 0), elevFt = num("rl-elev", 0);
+  var fl = fricLoss(c, flow, len, false);
+  var el = elevPressure(elevFt);
+  var pdp = fl + intake + el;
+  var warn = intake < 20 ? '<div class="warn">Below the IFSTA floor: keep at least 20 psi residual at the receiving pumper so its intake never cavitates.</div>' : "";
+  $("rl-result").innerHTML =
+    '<div><span class="big">' + fmt(pdp, 0) + '</span> <span class="unit">psi at the source pumper</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Supply-line friction loss</td><td>" + fmt(fl) + "</td></tr>" +
+    "<tr><td>Wanted intake at next pumper</td><td>" + fmt(intake) + "</td></tr>" +
+    "<tr><td>Elevation (" + fmt(elevFt, 0) + " ft × 0.434)</td><td>" + (el >= 0 ? "+" : "") + fmt(el) + "</td></tr>" +
+    '<tr class="total"><td>Source discharge pressure</td><td>' + fmt(pdp) + " psi</td></tr></table>" +
+    '<div class="math">FL = ' + c + " × " + fmt(flow / 100, 2) + "² × " + fmt(len / 100, 2) + " = " + fmt(fl) + " psi · PDP = FL + intake ± EL</div>" + warn +
+    '<p class="note">Too high? Shorten the legs with another relay pumper, or go to a larger supply line — friction loss falls with roughly the fifth power of diameter.</p>';
+}
+
+/* ================= Nozzles ================= */
+var TIPS = [
+  { t: "1/2″", v: 0.5 }, { t: "5/8″", v: 0.625 }, { t: "3/4″", v: 0.75 },
+  { t: "7/8″", v: 0.875 }, { t: "15/16″", v: 0.9375 }, { t: "1″", v: 1 },
+  { t: "1 1/8″", v: 1.125 }, { t: "1 1/4″", v: 1.25 }, { t: "1 3/8″", v: 1.375 },
+  { t: "1 1/2″", v: 1.5 }, { t: "1 3/4″", v: 1.75 }, { t: "2″", v: 2 }
+];
+function setNZNP(v) {
+  $("nz-np").value = v;
+  calcNozzle();
+}
+function calcNozzle() {
+  var tip = parseFloat($("nz-tip").value);
+  var np = num("nz-np", 0);
+  var g = smoothGPM(tip, np), nr = smoothNR(tip, np);
+  $("nz-result").innerHTML =
+    '<div><span class="big">' + fmt(g, 0) + '</span> <span class="unit">gpm</span></div>' +
+    '<table class="breakdown">' +
+    "<tr><td>Nozzle reaction</td><td>" + fmt(nr, 0) + " lb</td></tr></table>" +
+    '<div class="math">GPM = 29.7 × d² × √NP = 29.7 × ' + tip + "² × √" + np + " = " + fmt(g) + " gpm</div>" +
+    '<div class="math">NR = 1.57 × d² × NP = 1.57 × ' + tip + "² × " + np + " = " + fmt(nr) + " lb</div>" +
+    '<p class="note">The Freeman formula. Reaction is the pushback the nozzle team has to hold — over ~60 lb wants a second firefighter on the line.</p>';
+}
+function calcFog() {
+  var rated = num("fg-rated", 0), ratedNp = num("fg-ratednp", 0), np = num("fg-np", 0);
+  if (ratedNp <= 0 || np < 0) { $("fg-result").innerHTML = '<p class="note">Enter the rated pressure from the nozzle\'s rating plate.</p>'; return; }
+  var f = fogFlow(rated, ratedNp, np);
+  $("fg-result").innerHTML =
+    '<div><span class="big">' + fmt(f, 0) + '</span> <span class="unit">gpm at ' + fmt(np, 0) + ' psi</span></div>' +
+    '<div class="math">Flow = rated × √(actual ÷ rated NP) = ' + fmt(rated, 0) + " × √(" + fmt(np, 0) + " ÷ " + fmt(ratedNp, 0) + ") = " + fmt(f) + " gpm</div>" +
+    '<p class="note">Flow through a fixed orifice follows the square root of pressure — drop the pressure 25% and you lose about 13% of the flow, not 25%.</p>';
+}
+</script>
+<script>
+"use strict";
+/* ================= DRILLS ================= */
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+function hoseLabel(d) {
+  for (var i = 0; i < HOSE_C.length; i++) if (HOSE_C[i].d === String(d)) return HOSE_C[i].label;
+  return d + "″";
+}
+var DRILL_CATS = ["Friction loss", "Pump pressure", "Nozzle flow", "Elevation", "Relay", "Standpipe"];
+function genDrill() {
+  var cat = pick(DRILL_CATS);
+  var d = { cat: cat, unit: "psi", tolPct: 0 };
+  if (cat === "Friction loss") {
+    var dia = pick(["1.5", "1.75", "2.5", "3", "5"]);
+    var flow = dia === "5" || dia === "3" ? pick([300, 400, 500, 600, 750]) : pick([100, 125, 150, 175, 200, 250]);
+    var len = pick([100, 150, 200, 250, 300, 400, 500]);
+    var c = hoseC(dia);
+    d.answer = fricLoss(c, flow, len, false);
+    d.prompt = "What is the friction loss in <strong>" + len + " ft of " + hoseLabel(dia) + " hose</strong> flowing <strong>" + flow + " gpm</strong>?";
+    d.solution = "FL = C × Q² × L = " + c + " × " + fmt(flow / 100, 2) + "² × " + fmt(len / 100, 2) + " = " + fmt(d.answer) + " psi";
+  } else if (cat === "Pump pressure") {
+    var dia2 = pick(["1.75", "2.5"]);
+    var len2 = pick([150, 200, 250, 300]);
+    var flow2 = dia2 === "1.75" ? pick([150, 160, 175, 185]) : pick([250, 300, 325]);
+    var np = pick([50, 75, 100]);
+    var elev = pick([0, 0, 10, 20, 30]);
+    var fl = fricLoss(hoseC(dia2), flow2, len2, false);
+    d.answer = pumpPressure(np, fl, 0, elev);
+    d.prompt = "Your engine is pumping <strong>" + len2 + " ft of " + hoseLabel(dia2) + "</strong> at <strong>" + flow2 + " gpm</strong>, nozzle pressure <strong>" + np + " psi</strong>" +
+      (elev ? ", nozzle <strong>" + elev + " ft above</strong> the pump" : ", flat ground") + ". What pump discharge pressure do you need?";
+    d.solution = "FL = " + hoseC(dia2) + " × " + fmt(flow2 / 100, 2) + "² × " + fmt(len2 / 100, 2) + " = " + fmt(fl) + " psi · PDP = NP + FL + EL = " + np + " + " + fmt(fl) + " + " + fmt(elevPressure(elev)) + " = " + fmt(d.answer) + " psi";
+  } else if (cat === "Nozzle flow") {
+    var tip = pick([{ t: "7/8″", v: 0.875 }, { t: "1″", v: 1 }, { t: "1 1/8″", v: 1.125 }, { t: "1 1/4″", v: 1.25 }, { t: "1 1/2″", v: 1.5 }]);
+    var np2 = pick([50, 80]);
+    d.answer = smoothGPM(tip.v, np2);
+    d.unit = "gpm"; d.tolPct = 5;
+    d.prompt = "A smooth-bore nozzle with a <strong>" + tip.t + " tip</strong> is flowing at <strong>" + np2 + " psi</strong> nozzle pressure. What is the flow?";
+    d.solution = "GPM = 29.7 × d² × √NP = 29.7 × " + tip.v + "² × √" + np2 + " = " + fmt(d.answer) + " gpm";
+  } else if (cat === "Elevation") {
+    var floors = pick([3, 4, 5, 6, 8, 10, 12]);
+    d.answer = elevPressure(floors * 10);
+    d.prompt = "A standpipe outlet is on the <strong>" + floors + (floors === 1 ? "st" : "") + " floor</strong> above the FDC (figure 10 ft per floor). How much pressure does elevation alone cost?";
+    d.solution = "EL = 0.434 × height = 0.434 × " + (floors * 10) + " ft = " + fmt(d.answer) + " psi";
+  } else if (cat === "Relay") {
+    var dia3 = pick(["4", "5"]);
+    var len3 = pick([600, 800, 1000, 1200, 1500, 2000]);
+    var flow3 = pick([500, 600, 750, 900, 1000]);
+    var fl3 = fricLoss(hoseC(dia3), flow3, len3, false);
+    d.answer = fl3 + 20;
+    d.prompt = "A relay: the source pumper pushes <strong>" + flow3 + " gpm</strong> through <strong>" + len3 + " ft of " + hoseLabel(dia3) + "</strong> to the attack pumper on flat ground. Holding the IFSTA minimum <strong>20 psi</strong> intake at the attack pumper, what must the source pumper discharge?";
+    d.solution = "FL = " + hoseC(dia3) + " × " + fmt(flow3 / 100, 2) + "² × " + fmt(len3 / 100, 2) + " = " + fmt(fl3) + " psi · PDP = FL + intake = " + fmt(fl3) + " + 20 = " + fmt(d.answer) + " psi";
+  } else {
+    var floors2 = pick([4, 5, 6, 8, 10]);
+    var fl4 = fricLoss(hoseC("1.75"), 150, 150, false);
+    d.answer = 100 + fl4 + elevPressure(floors2 * 10) + 25;
+    d.prompt = "Standpipe job: crews take <strong>150 ft of 1¾″</strong> off the <strong>" + floors2 + "-floor</strong> outlet flowing <strong>150 gpm</strong> at <strong>100 psi</strong> nozzle pressure. Standpipe system loss 25 psi. What pressure do you pump the FDC at?";
+    d.solution = "FL = 15.5 × 1.50² × 1.50 = " + fmt(fl4) + " psi · EL = 0.434 × " + (floors2 * 10) + " = " + fmt(elevPressure(floors2 * 10)) + " psi · FDC = 100 + " + fmt(fl4) + " + " + fmt(elevPressure(floors2 * 10)) + " + 25 = " + fmt(d.answer) + " psi";
+  }
+  d.tol = d.tolPct ? Math.max(5, d.answer * d.tolPct / 100) : 5;
+  return d;
+}
+var curDrill = null;
+function newDrill() {
+  curDrill = genDrill();
+  $("dr-card").innerHTML =
+    '<div class="chip on" style="cursor:default">' + esc(curDrill.cat) + "</div>" +
+    '<p style="margin:var(--sp-3) 0">' + curDrill.prompt + "</p>" +
+    '<label class="f">Your answer (' + curDrill.unit + ")</label>" +
+    '<input type="number" id="dr-input" inputmode="decimal" placeholder="Type the number">' +
+    '<div style="height:var(--sp-3)"></div>' +
+    '<button class="btn primary block" onclick="gradeDrill()">Check answer</button>' +
+    '<div id="dr-verdict"></div>';
+  var inp = $("dr-input");
+  if (inp) inp.focus();
+}
+function gradeDrill() {
+  if (!curDrill) return;
+  var v = parseFloat($("dr-input").value);
+  var box = $("dr-verdict");
+  if (!isFinite(v)) { box.innerHTML = '<p class="note">Enter a number first.</p>'; return; }
+  var ok = Math.abs(v - curDrill.answer) <= curDrill.tol;
+  var attempts = store.get("attempts", []);
+  attempts.push({ ts: Date.now(), cat: curDrill.cat, ok: ok, answer: Math.round(curDrill.answer * 10) / 10, unit: curDrill.unit });
+  if (attempts.length > 300) attempts = attempts.slice(attempts.length - 300);
+  store.set("attempts", attempts);
+  var streak = 0;
+  for (var i = attempts.length - 1; i >= 0 && attempts[i].ok; i--) streak++;
+  var best = store.get("bestStreak", 0);
+  if (streak > best) { best = streak; store.set("bestStreak", best); }
+  box.innerHTML =
+    '<div class="result" style="border-color:' + (ok ? "var(--success)" : "var(--danger)") + '">' +
+    '<div class="' + (ok ? "good" : "bad") + '" style="font-size:var(--fs-heading)">' +
+    (ok ? "On the money." : "Not quite — the answer is " + fmt(curDrill.answer, 0) + " " + curDrill.unit + ".") + "</div>" +
+    '<div class="math">' + esc(curDrill.solution) + "</div>" +
+    '<p class="note">Grading window: ±' + fmt(curDrill.tol, 0) + " " + curDrill.unit + ". You answered " + fmt(v, 1) + ".</p>" +
+    '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="newDrill()">Next drill</button></div>';
+  renderDrillStats();
+}
+function drillStats() {
+  var attempts = store.get("attempts", []);
+  var correct = attempts.filter(function (a) { return a.ok; }).length;
+  return { n: attempts.length, correct: correct, attempts: attempts };
+}
+function renderDrillStats() {
+  var s = drillStats();
+  $("dr-answered").textContent = s.n;
+  $("dr-acc").textContent = s.n ? Math.round(100 * s.correct / s.n) + "%" : "—";
+  $("dr-streak").textContent = store.get("bestStreak", 0);
+  var cats = "";
+  DRILL_CATS.forEach(function (c) {
+    var mine = s.attempts.filter(function (a) { return a.cat === c; });
+    var ok = mine.filter(function (a) { return a.ok; }).length;
+    cats += '<div class="item"><div class="grow"><div class="t" style="font-size:var(--fs-label)">' + esc(c) + '</div>' +
+      '<div class="d">' + (mine.length ? ok + " of " + mine.length + " correct (" + Math.round(100 * ok / mine.length) + "%)" : "No drills yet") + "</div></div></div>";
+  });
+  $("dr-cats").innerHTML = cats;
+  var hist = s.attempts.slice(-15).reverse();
+  $("dr-history").innerHTML = hist.length ? hist.map(function (a) {
+    return '<div class="item"><div class="grow"><div class="t" style="font-size:var(--fs-label)">' + esc(a.cat) + '</div>' +
+      '<div class="d">' + new Date(a.ts).toLocaleDateString() + " · answer " + a.answer + " " + a.unit + '</div></div>' +
+      '<span class="' + (a.ok ? "good" : "bad") + '">' + (a.ok ? "Correct" : "Missed") + "</span></div>";
+  }).join("") : '<div class="empty">No drills yet — your history builds as you train.</div>';
+}
+function clearHistory() {
+  if (!confirm("Clear all drill history and stats?")) return;
+  store.set("attempts", []);
+  store.set("bestStreak", 0);
+  renderDrillStats();
+}
+
+/* ================= RIGS ================= */
+function seedRigs() {
+  return [{
+    id: "rig-example", name: "Engine 1 (example)",
+    preconnects: [
+      { id: "pc-1", name: "Crosslay 1 — 1¾″ fog", dia: "1.75", customC: "", len: 200, flow: 150, np: 100, pair: false },
+      { id: "pc-2", name: "Crosslay 2 — smooth bore", dia: "1.75", customC: "", len: 200, flow: 185, np: 50, pair: false },
+      { id: "pc-3", name: "2½″ blitz line", dia: "2.5", customC: "", len: 300, flow: 300, np: 100, pair: false }
+    ]
+  }];
+}
+function getRigs() { return store.get("rigs", null) || seedRigs(); }
+function saveRigs(r) { store.set("rigs", r); }
+function renderRigs() {
+  var rigs = getRigs();
+  var h = "";
+  rigs.forEach(function (rig) {
+    h += '<div class="card"><h3>' + esc(rig.name) +
+      '<span style="float:right"><button class="btn small" onclick="openPreconnectEditor(\'' + rig.id + '\')">+ Preconnect</button> ' +
+      '<button class="btn small danger" onclick="deleteRig(\'' + rig.id + '\')">Delete rig</button></span></h3>';
+    if (!rig.preconnects.length) h += '<div class="empty">No preconnects saved yet.</div>';
+    rig.preconnects.forEach(function (pc) {
+      var c = pc.dia === "custom" ? (parseFloat(pc.customC) || 0) : hoseC(pc.dia);
+      var fl = fricLoss(c, pc.flow, pc.len, pc.pair);
+      var pdp = pumpPressure(pc.np, fl, 0, 0);
+      h += '<div class="item"><div class="grow"><div class="t">' + esc(pc.name) + '</div>' +
+        '<div class="d">' + (pc.dia === "custom" ? "Custom C " + c : hoseLabel(pc.dia)) + " · " + pc.len + " ft · " + pc.flow + " gpm · NP " + pc.np + (pc.pair ? " · pair" : "") +
+        "<br>Flat-ground PDP ≈ <strong>" + fmt(pdp, 0) + " psi</strong> (FL " + fmt(fl) + ")</div></div>" +
+        '<button class="btn small primary" onclick="loadPreconnect(\'' + rig.id + "','" + pc.id + '\')">Load</button>' +
+        '<button class="btn small" onclick="openPreconnectEditor(\'' + rig.id + "','" + pc.id + '\')">Edit</button>' +
+        '<button class="btn small danger" onclick="deletePreconnect(\'' + rig.id + "','" + pc.id + '\')">✕</button></div>';
+    });
+    h += "</div>";
+  });
+  $("rig-list").innerHTML = h || '<div class="empty">No apparatus saved yet.</div>';
+}
+function findRig(rigs, id) { for (var i = 0; i < rigs.length; i++) if (rigs[i].id === id) return rigs[i]; return null; }
+function loadPreconnect(rigId, pcId) {
+  var rig = findRig(getRigs(), rigId);
+  if (!rig) return;
+  var pc = null;
+  rig.preconnects.forEach(function (p) { if (p.id === pcId) pc = p; });
+  if (!pc) return;
+  $("pdp-lines").innerHTML = "";
+  lineSeq = 0;
+  addLine({ dia: pc.dia, customC: pc.customC, len: pc.len, flow: pc.flow, pair: pc.pair });
+  $("pdp-np").value = pc.np;
+  $("pdp-elev").value = 0;
+  go("calc"); seg("calc", "pdp"); calcPDP();
+}
+function deleteRig(id) {
+  if (!confirm("Delete this apparatus and all its preconnects?")) return;
+  saveRigs(getRigs().filter(function (r) { return r.id !== id; }));
+  renderRigs();
+}
+function deletePreconnect(rigId, pcId) {
+  var rigs = getRigs();
+  var rig = findRig(rigs, rigId);
+  if (rig) rig.preconnects = rig.preconnects.filter(function (p) { return p.id !== pcId; });
+  saveRigs(rigs); renderRigs();
+}
+
+/* ================= sheet editors ================= */
+function openSheet(html) { $("sheet").innerHTML = html; $("sheet-wrap").classList.add("open"); }
+function closeSheet() { $("sheet-wrap").classList.remove("open"); }
+$("sheet-wrap").addEventListener("click", function (e) { if (e.target === $("sheet-wrap")) closeSheet(); });
+function uid(p) { return p + "-" + Date.now().toString(36) + Math.floor(Math.random() * 9999); }
+function openRigEditor() {
+  openSheet('<h3>Add apparatus</h3>' +
+    '<label class="f">Apparatus name (e.g. Engine 2, Ladder 1)</label>' +
+    '<input type="text" id="ed-rigname" placeholder="Engine 2">' +
+    '<div style="height:var(--sp-4)"></div>' +
+    '<button class="btn primary block" onclick="saveRig()">Save apparatus</button>' +
+    '<div style="height:var(--sp-2)"></div>' +
+    '<button class="btn block" onclick="closeSheet()">Cancel</button>');
+}
+function saveRig() {
+  var name = $("ed-rigname").value.trim();
+  if (!name) { alert("Give the apparatus a name first."); return; }
+  var rigs = getRigs();
+  rigs.push({ id: uid("rig"), name: name, preconnects: [] });
+  saveRigs(rigs); closeSheet(); renderRigs();
+}
+function openPreconnectEditor(rigId, pcId) {
+  var rig = findRig(getRigs(), rigId);
+  if (!rig) return;
+  var pc = null;
+  if (pcId) rig.preconnects.forEach(function (p) { if (p.id === pcId) pc = p; });
+  pc = pc || { name: "", dia: "1.75", customC: "", len: 200, flow: 150, np: 100, pair: false };
+  openSheet("<h3>" + (pcId ? "Edit" : "Add") + " preconnect — " + esc(rig.name) + "</h3>" +
+    '<label class="f">Preconnect name</label>' +
+    '<input type="text" id="ed-pcname" value="' + esc(pc.name) + '" placeholder="Crosslay 1">' +
+    '<label class="f">Hose diameter</label>' +
+    '<select id="ed-pcdia">' + hoseOptions(pc.dia) + "</select>" +
+    '<label class="f">Custom coefficient C (only for “Custom” diameter — your flow-tested value)</label>' +
+    '<input type="number" id="ed-pccustom" inputmode="decimal" value="' + esc(pc.customC) + '">' +
+    '<div class="row"><div><label class="f">Length (ft)</label><input type="number" id="ed-pclen" inputmode="decimal" value="' + pc.len + '"></div>' +
+    '<div><label class="f">Flow (gpm)</label><input type="number" id="ed-pcflow" inputmode="decimal" value="' + pc.flow + '"></div></div>' +
+    '<label class="f">Nozzle pressure (psi)</label>' +
+    '<input type="number" id="ed-pcnp" inputmode="decimal" value="' + pc.np + '">' +
+    '<div class="switch"><div><div class="lbl" style="font-size:var(--fs-label)">Two equal lines (pair)</div><div class="hint">Flow is the total across both lines.</div></div>' +
+    '<input type="checkbox" id="ed-pcpair"' + (pc.pair ? " checked" : "") + ' style="width:26px;height:26px"></div>' +
+    '<div style="height:var(--sp-3)"></div>' +
+    '<button class="btn primary block" onclick="savePreconnect(\'' + rigId + "','" + (pcId || "") + '\')">Save preconnect</button>' +
+    '<div style="height:var(--sp-2)"></div>' +
+    '<button class="btn block" onclick="closeSheet()">Cancel</button>');
+}
+function savePreconnect(rigId, pcId) {
+  var rigs = getRigs();
+  var rig = findRig(rigs, rigId);
+  if (!rig) return;
+  var data = {
+    name: $("ed-pcname").value.trim() || "Preconnect",
+    dia: $("ed-pcdia").value,
+    customC: $("ed-pccustom").value,
+    len: parseFloat($("ed-pclen").value) || 0,
+    flow: parseFloat($("ed-pcflow").value) || 0,
+    np: parseFloat($("ed-pcnp").value) || 0,
+    pair: $("ed-pcpair").checked
+  };
+  if (pcId) {
+    rig.preconnects.forEach(function (p) { if (p.id === pcId) for (var k in data) p[k] = data[k]; });
+  } else {
+    data.id = uid("pc");
+    rig.preconnects.push(data);
+  }
+  saveRigs(rigs); closeSheet(); renderRigs();
+}
+
+/* ================= settings ================= */
+function applyMotion() {
+  var m = store.get("motion", "auto");
+  document.documentElement.setAttribute("data-motion", m === "reduced" ? "reduced" : "auto");
+  $("motion-btn").textContent = m === "reduced" ? "On" : "Off";
+}
+function toggleMotion() {
+  var m = store.get("motion", "auto");
+  store.set("motion", m === "reduced" ? "auto" : "reduced");
+  applyMotion();
+}
+function resetAll() {
+  if (!confirm("Delete all saved rigs, preconnects and drill history?")) return;
+  ["rigs", "attempts", "bestStreak", "motion"].forEach(function (k) {
+    try { localStorage.removeItem("pumpops." + k); } catch (e) {}
+  });
+  applyMotion(); renderRigs(); renderDrillStats(); newDrill();
+  alert("App data reset.");
+}
+
+/* ================= init ================= */
+(function init() {
+  $("sp-dia").innerHTML = hoseOptions("1.75");
+  $("rl-dia").innerHTML = hoseOptions("5");
+  var tipOpts = "";
+  TIPS.forEach(function (t) { tipOpts += '<option value="' + t.v + '"' + (t.v === 1 ? " selected" : "") + ">" + t.t + "</option>"; });
+  $("nz-tip").innerHTML = tipOpts;
+  var ct = "<tr><th>Hose</th><th>C</th></tr>";
+  HOSE_C.forEach(function (r) { ct += "<tr><td>" + r.label + "</td><td>" + r.c + "</td></tr>"; });
+  $("c-table").innerHTML = ct;
+  addLine();
+  calcSP(); calcRelay(); calcNozzle(); calcFog();
+  newDrill(); renderDrillStats(); renderRigs(); applyMotion();
+})();
+</script>
+</body>
+</html>
