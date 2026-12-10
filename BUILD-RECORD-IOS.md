@@ -10,3 +10,5 @@ Stage: BUILDING (CI compile-proof GREEN on the flipped core; signed build pendin
 - App Store provisioning profile via ASC API: "Pump Ops Trainer App Store" a377e3f2-27ec-4ad2-ac6d-df6ed41a3372 (ACTIVE).
 - GitHub repo merg357/pump-ops-trainer-ios pushed; 7 CI secrets set; compile-proof SUCCESS incl. the flipped-core rebuild (47835875006).
 - Pricing: FREE + $0.99 pro_unlock IAP (Play parity). Next: ASC app record → IAP product → signed build → TestFlight → listing pack → submit.
+
+- ASC app record CREATED 2026-12-09: **6845262978** (Pump Ops: Fire Hydraulics, bundle com.mergifystudios.pumpopstrainer) — via scripted ASC web session (tunnel route, asc_create_app_tun2.py); verified by ASC API GET /v1/apps.
