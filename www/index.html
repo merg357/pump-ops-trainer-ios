@@ -745,10 +745,10 @@ button.mcq.on { background: var(--primary-dim); border-color: var(--primary); co
       <div class="card">
         <div class="switch">
           <div>
-            <div class="lbl" id="more-pro-label">Free version</div>
+            <div class="lbl" id="more-pro-label">Everything is included</div>
             <div class="hint" id="more-pro-hint"></div>
           </div>
-          <button class="btn small" id="more-pro-btn" onclick="openPro('more')">See Pro</button>
+          <button class="btn small" id="more-pro-btn" onclick="openPro('more')">What's included</button>
         </div>
         
         <div class="switch">
@@ -795,8 +795,8 @@ button.mcq.on { background: var(--primary-dim); border-color: var(--primary); co
       <p>Pump Ops Trainer is a fire hydraulics calculator, nozzle-flow tools, standpipe and relay modules, and randomized drills graded like the certification exam. Build a hose lay and it works the full pump discharge pressure — nozzle pressure + friction loss + appliance loss ± elevation — step by step, from the standard published formulas (IFSTA tradition; NFPA 1002 curriculum).</p>
       <p>Save your own apparatus and preconnects once, at your department's tested numbers, and load any line into the calculator with one tap. Everything runs on this device: no account, no ads, no analytics.</p>
       <div class="card">
-        <h3>Free vs Pro</h3>
-        <p><strong>Free — included for everyone:</strong></p>
+        <h3>What's included</h3>
+        <p><strong>Included:</strong></p>
         <ul class="tierlist">
           <li>Pump discharge pressure calculator — multi-line lays and siamesed/wyed pairs, every step of the math shown</li>
           <li>Standpipe and relay calculators</li>
@@ -805,21 +805,20 @@ button.mcq.on { background: var(--primary-dim); border-color: var(--primary); co
           <li>Smooth-bore and fog nozzle tools</li>
           <li>All driver/operator drills — graded, with the full worked solution after every answer, plus per-category stats</li>
           <li>Formula reference and friction-loss coefficient table</li>
-          <li>Your first 2 apparatus, with their preconnects</li>
+          <li>Apparatus and preconnects — unlimited</li>
         </ul>
-        <p><strong>Pro — $0.99, one time:</strong></p>
+        <p><strong>Also included:</strong></p>
         <ul class="tierlist">
           <li>Hydrant flow-test log — NFPA 291 tests saved per hydrant, with a printable report</li>
           <li>Printable pump cards and drill reports</li>
           <li>Timed exam mode with a driver/operator theory bank</li>
           <li>Unlimited apparatus and preconnects</li>
           <li>Export your apparatus &amp; drill record as a plain text file</li>
-          <li>Full drill history (the free version shows the latest 5)</li>
-          <li>Everything in Free, forever — one time, no subscription</li>
+          <li>Full drill history</li>
+          <li>No subscription, no ads — nothing else to buy</li>
         </ul>
         <p class="note" id="home-gf-note" style="display:none">You bought Pump Ops Trainer when it was a paid app — your Pro is already on, permanently. Thank you.</p>
-        <p class="note">Bought Pump Ops Trainer before it went free? You keep Pro — automatically, on this device. See the Pro screen under More.</p>
-      </div>
+              </div>
       <div class="card">
         <h3>How to use it</h3>
         <ol class="howto">
@@ -828,23 +827,23 @@ button.mcq.on { background: var(--primary-dim); border-color: var(--primary); co
           <li>In <b>Nozzles</b>, work smooth-bore flow and nozzle reaction from tip size, or fog flow at off-rated pressures by the square-root law.</li>
           <li>In <b>Drills</b>, answer randomized pump-panel problems and read the full worked solution after each one; your stats and history build as you train.</li>
           <li>Under <b>Calc → Fire Flow</b>, run the Iowa State and NFA needed-fire-flow formulas; under <b>Rural Water</b>, figure a tanker shuttle's sustained flow and what drafting costs in lift.</li>
-          <li>With <b>Pro</b>, flow-test hydrants under <b>Calc → Hydrant Test</b> and keep the NFPA 291 log, print pump cards from <b>Rigs</b>, and sit a timed exam in <b>Drills → Exam mode</b>.</li>
-          <li>In <b>Rigs</b>, save your apparatus and preconnects (Pro: unlimited) and tap Load to drop any line straight into the calculator.</li>
-          <li>In <b>More</b>, find the formula reference, the friction-loss coefficient table, Pro &amp; promo codes, and settings.</li>
+          <li>Flow-test hydrants under <b>Calc → Hydrant Test</b> and keep the NFPA 291 log, print pump cards from <b>Rigs</b>, and sit a timed exam in <b>Drills → Exam mode</b>.</li>
+          <li>In <b>Rigs</b>, save your apparatus and preconnects (unlimited) and tap Load to drop any line straight into the calculator.</li>
+          <li>In <b>More</b>, find the formula reference, the friction-loss coefficient table, the Pro screen, and settings.</li>
         </ol>
       </div>
       <button class="btn primary block" onclick="go('calc')">Start</button>
       <div style="height:var(--sp-2)"></div>
-      <button class="btn block" onclick="openPro('home')">Pro — $0.99 one time</button>
+      <button class="btn block" onclick="openPro('home')">What's included</button>
       <p class="note" style="margin-top:var(--sp-3)">TRAINING AID ONLY. Pump Ops Trainer teaches and drills pump-operator math. It is not a substitute for your department's SOPs, your apparatus pump charts and placards, manufacturer ratings, or the judgment of a qualified driver/operator on the fireground.</p>
     </section>
     <!-- ================= PRO ================= -->
     <section class="view" id="view-pro">
       <button class="backbtn" id="pro-back" onclick="PRBack()">‹ More</button>
-      <h2 id="pro-state-title">Free version</h2>
+      <h2 id="pro-state-title">Everything is included</h2>
       <p class="lede" id="pro-state-sub"></p>
       <div class="card">
-        <h3>Free — included for everyone</h3>
+        <h3>Included</h3>
         <ul class="tierlist">
           <li>Pump discharge pressure calculator — multi-line lays and siamesed/wyed pairs, every step of the math shown</li>
           <li>Standpipe and relay calculators</li>
@@ -853,25 +852,19 @@ button.mcq.on { background: var(--primary-dim); border-color: var(--primary); co
           <li>Smooth-bore and fog nozzle tools</li>
           <li>All driver/operator drills — graded, with the full worked solution after every answer, plus per-category stats</li>
           <li>Formula reference and friction-loss coefficient table</li>
-          <li>Your first 2 apparatus, with their preconnects</li>
+          <li>Apparatus and preconnects — unlimited</li>
         </ul>
-        <h3>Pro — $0.99, one time</h3>
+        <h3>Also included</h3>
         <ul class="tierlist">
           <li>Hydrant flow-test log — NFPA 291 tests saved per hydrant, with a printable report</li>
           <li>Printable pump cards and drill reports</li>
           <li>Timed exam mode with a driver/operator theory bank</li>
           <li>Unlimited apparatus and preconnects</li>
           <li>Export your apparatus &amp; drill record as a plain text file</li>
-          <li>Full drill history (the free version shows the latest 5)</li>
-          <li>Everything in Free, forever — one time, no subscription</li>
+          <li>Full drill history</li>
+          <li>No subscription, no ads — nothing else to buy</li>
         </ul>
-        <p class="note">No subscription, no ads, no account. Pro is a one-time App Store purchase that restores with your Play account.</p>
-      </div>
-      <div id="pro-buy-wrap">
-        <button class="btn primary block" id="btn-buy" onclick="buyPro()">Unlock Pro — $0.99</button>
-        <div style="height:var(--sp-2)"></div>
-        <button class="btn block" id="btn-restore" onclick="restorePurchase()">Restore purchases</button>
-        <p class="promo-status" id="billing-status"></p>
+        <p class="note">No subscription, no ads, no account. This is the full edition — no in-app purchases, nothing held back.</p>
       </div>
       <p class="note" id="pro-gf-note" style="display:none">You bought Pump Ops Trainer when it was a paid app. This device keeps Pro permanently — nobody who paid ever hits a paywall here.</p>
       
@@ -1067,7 +1060,7 @@ function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return n
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function hasPromo() { return lsGet(LS_PROMO) === "1"; }
 function hasGF() { return !!lsGet(LS_GF); }
-function isPro() { return lsGet(LS_PRO) === "1" || hasPromo() || hasGF(); }
+function isPro() { return true; } /* full edition 2026-12-17: everything included, no purchase/promo flow */
 function proSource() {
   if (hasGF()) return "grandfathered";
   if (lsGet(LS_PRO) === "1") return "purchase";
@@ -1460,7 +1453,7 @@ function renderDrillStats() {
   }).join("") : '<div class="empty">No drills yet — your history builds as you train.</div>';
   var hl = $("dr-history-lock");
   if (hl) hl.innerHTML = (!isPro() && histAll.length > 5)
-    ? '<div class="card lockcard"><p class="note">The free version shows your latest 5 drills. Pro shows the full history.</p><div style="height:var(--sp-2)"></div><button class="btn block" onclick="openPro(\'drills\')">Unlock Pro — $0.99</button></div>' : "";
+    ? '<div class="card lockcard"><p class="note">Your full drill history is included.</p><div style="height:var(--sp-2)"></div><button class="btn block" onclick="openPro(\'drills\')">What\'s included</button></div>' : "";
 }
 function clearHistory() {
   if (!confirm("Clear all drill history and stats?")) return;
@@ -1506,7 +1499,7 @@ function renderRigs() {
   $("rig-list").innerHTML = h || '<div class="empty">No apparatus saved yet.</div>';
   var lk = $("rig-lock");
   if (lk) lk.innerHTML = (!isPro() && rigs.length >= FREE_RIGS)
-    ? '<div class="card lockcard"><h3>Apparatus limit reached <span class="probadge">PRO</span></h3><p class="note">The free version holds ' + FREE_RIGS + ' apparatus. Pro holds as many as your department runs — $0.99, one time. Your saved rigs stay fully usable either way.</p><button class="btn primary block" onclick="openPro(\'rigs\')">Unlock Pro — $0.99</button></div>'
+    ? '<div class="card lockcard"><h3>Apparatus limit reached <span class="probadge">PRO</span></h3><p class="note">You can hold as many apparatus as your department runs. Your saved rigs stay fully usable either way.</p><button class="btn primary block" onclick="openPro(\'rigs\')">What\'s included</button></div>'
     : "";
 }
 function findRig(rigs, id) { for (var i = 0; i < rigs.length; i++) if (rigs[i].id === id) return rigs[i]; return null; }
@@ -1647,7 +1640,6 @@ function resetAll() {
    BillingBridge.buy() / restore() / refresh() with ZERO arguments;
    native pushes state as a JSON STRING through window.__onBilling.
    No bridge (preview) settles honestly and NEVER fake-unlocks. */
-var billingSeq = 0;
 function cap1(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function sheetOpen() { var w = $("sheet-wrap"); return !!(w && w.classList.contains("open")); }
 function syncSub() {
@@ -1694,36 +1686,20 @@ window.__onNativeResume = function () { renderProState(); };
 
 /* ---------- Pro state rendering ---------- */
 function renderProState() {
-  var src = proSource(), pro = src !== "free";
   var title = $("pro-state-title"), sub = $("pro-state-sub");
   if (title) {
-    if (src === "grandfathered") {
-      title.textContent = "Pro — grandfathered";
-      sub.textContent = "You bought Pump Ops Trainer when it was a paid app, so Pro is on for you permanently — every feature, no paywall, ever. Thank you.";
-    } else if (src === "promo") {
-      title.textContent = "Pro — promo code";
-      sub.textContent = "Turned on by a promo code on this device. The hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on. Thank you.";
-    } else if (src === "purchase") {
-      title.textContent = "Pro is on";
-      sub.textContent = "The hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on. Thank you.";
-    } else {
-      title.textContent = "Free version";
-      sub.textContent = "Every calculator, the nozzle tools, fire flow, rural water and all practice drills are free. Pro adds the hydrant flow-test log & reports, printable pump cards, timed exam mode, unlimited apparatus, export and full drill history — $0.99, one time.";
-    }
+    title.textContent = "Everything is included";
+    sub.textContent = "This is the full edition — the hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are all on. Thank you.";
   }
-  var bw = $("pro-buy-wrap"); if (bw) bw.style.display = pro ? "none" : "block";
-  var pc = $("promo-pro-card"); if (pc) pc.style.display = pro ? "none" : "block";
-  var mw = $("promo-more-wrap"); if (mw) mw.style.display = pro ? "none" : "block";
-  var gn = $("pro-gf-note"); if (gn) gn.style.display = src === "grandfathered" ? "block" : "none";
-  var hn = $("home-gf-note"); if (hn) hn.style.display = src === "grandfathered" ? "block" : "none";
+  var pc = $("promo-pro-card"); if (pc) pc.style.display = "none";
+  var mw = $("promo-more-wrap"); if (mw) mw.style.display = "none";
+  var gn = $("pro-gf-note"); if (gn) gn.style.display = "none";
+  var hn = $("home-gf-note"); if (hn) hn.style.display = "none";
   var ml = $("more-pro-label"), mh = $("more-pro-hint"), mb = $("more-pro-btn");
   if (ml) {
-    ml.textContent = src === "grandfathered" ? "Pro — grandfathered"
-      : src === "promo" ? "Pro — promo code"
-      : src === "purchase" ? "Pro — active" : "Free version";
-    mh.textContent = pro ? "Hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on."
-      : "Every calculator, the nozzle tools, fire flow, rural water and all practice drills are free. Pro adds the hydrant log & reports, pump cards, exam mode, unlimited apparatus, export and full drill history — $0.99, one time.";
-    mb.textContent = pro ? "Pro ✓" : "See Pro";
+    ml.textContent = "Everything is included";
+    mh.textContent = "Hydrant log & reports, pump cards, exam mode, unlimited apparatus, export, and your full drill history are on.";
+    mb.textContent = "Included \u2713";
   }
   if (window.__curView === "rigs" && typeof renderRigs === "function") renderRigs();
   if (window.__curView === "drills" && typeof renderDrillHome === "function") renderDrillHome();
@@ -1739,53 +1715,7 @@ function renderProState() {
 
 
 /* ---------- Billing (0-arg calls; string pushes) ---------- */
-function billingLine(txt) {
-  var a = $("billing-status"); if (a) a.textContent = txt;
-  var b = $("more-billing-status"); if (b) b.textContent = txt;
-}
-function buyPro() {
-  if (isPro()) { billingLine("Pro is already on for this device."); return; }
-  if (window.BillingBridge && BillingBridge.buy) {
-    billingLine("Opening App Store checkout…");
-    var seq = billingSeq;
-    setTimeout(function () {
-      if (billingSeq === seq && !isPro())
-        billingLine("App Store didn't respond — nothing was charged. Check your connection, or use Restore if you already bought Pro.");
-    }, 7000);
-    BillingBridge.buy();
-  } else {
-    billingLine("App Store billing isn't available in this preview — nothing was charged.");
-  }
-}
-function restorePurchase() {
-  if (window.BillingBridge && BillingBridge.restore) {
-    billingLine("Checking App Store for a past purchase…");
-    var seq = billingSeq;
-    setTimeout(function () {
-      if (billingSeq === seq && !isPro())
-        billingLine("App Store didn't respond — nothing was changed.");
-    }, 8000);
-    BillingBridge.restore();
-  } else billingLine("App Store billing isn't available in this preview.");
-}
-window.__onBilling = function (b) {
-  try {
-    if (!b) return;
-    if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { return; } }
-    billingSeq++;
-    if (b.owned) {
-      lsSet(LS_PRO, "1");
-      billingLine("Pro is active on this device.");
-    } else if (b.status === "ready") {
-      billingLine("App Store is ready" + (b.price ? " — Pro is " + b.price + ", one time." : "."));
-    } else if (b.status === "unavailable") {
-      billingLine(b.debug ? "App Store billing: unavailable (" + b.debug + ")" : "App Store billing is unavailable on this device right now.");
-    } else if (b.status === "connecting") {
-      billingLine("Connecting to App Store…");
-    }
-    renderProState();
-  } catch (e) {}
-};
+window.__onBilling = function () {};
 
 /* ---------- Export (Pro) ---------- */
 function exportRecord() {
@@ -1856,7 +1786,7 @@ function renderHydrant() {
   if (lk) lk.innerHTML = pro ? "" :
     '<div class="card lockcard"><h3>Hydrant flow tests <span class="probadge">PRO</span></h3>' +
     '<p class="note">Pro runs NFPA 291 flow tests — pitot flow, available flow at 20 psi, hydrant class — and keeps the log per hydrant with a printable report. The calculators stay free; the test log is the working tool.</p>' +
-    '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="openPro(\'calc\')">Unlock Pro — $0.99</button></div>';
+    '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="openPro(\'calc\')">What\'s included</button></div>';
   var bd = $("hyd-body"); if (bd) bd.style.display = pro ? "" : "none";
   renderHydrantLog();
 }
@@ -2103,7 +2033,7 @@ function renderExamHome() {
   if (!isPro()) {
     box.innerHTML = '<div class="card lockcard"><h3>Exam mode <span class="probadge">PRO</span></h3>' +
       '<p class="note">Pro adds the certification-style exam: a timed mix of pump-panel math and driver/operator theory questions, scored against a 70% pass mark, with a full review at the end. Practice drills stay free forever.</p>' +
-      '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="openPro(\'drills\')">Unlock Pro — $0.99</button></div>';
+      '<div style="height:var(--sp-2)"></div><button class="btn primary block" onclick="openPro(\'drills\')">What\'s included</button></div>';
     return;
   }
   if (exam) { renderExamQ(); return; }
